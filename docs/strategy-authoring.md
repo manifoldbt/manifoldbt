@@ -627,6 +627,50 @@ range that crosses into a shallower day is refused before anything is
 downloaded, with the day to end it before. A store keeps one depth and one
 market per symbol: later days follow the depth the symbol is stored at.
 
+Two data vendors fill the same book, with your own key in the environment.
+`"0xarchive"` (`OXARCHIVE_API_KEY`) serves the book 0xArchive recorded on
+Hyperliquid (perpetuals, spot, HIP-3) and Lighter, each row a snapshot of both
+sides: Hyperliquid is recorded 20 levels deep, the most `levels` takes there,
+and Lighter whole, up to 500. `"markethistory"` (`MARKET_HISTORY_KEY`) serves
+the crypto books Market History records live from Binance, every price-level
+change, `category="linear"` the perpetuals and `"spot"` the spot pairs: the
+book is rebuilt from those changes and stored at each event that moves the
+`levels` kept, the state carried from one day to the next, and the first day of
+the range must hold the start of a recording, where the book is known in full.
+
+```python
+bt.ingest_book("markethistory", "BTCUSDT", symbol_id=5, start="2026-11-02",
+               end="2026-11-02", category="linear")
+```
+
+A third fills it without a key. `"cryptohftdata"` serves the books
+CryptoHFTData records on Binance, Bybit, OKX, Kraken, Bitget, Hyperliquid,
+Lighter and Aster, spot and futures, for free: without a key it hands one
+caller about a file a second and the ingest keeps to that pace, and
+`CRYPTOHFTDATA_API_KEY`, when set, lifts it. The symbol is
+`"<venue>/<symbol>"` in CryptoHFTData's own names (`"binance_futures/BTCUSDT"`,
+`"okx_spot/BTC-USDT"`, `"hyperliquid_futures/BTC"`, `"lighter/BTC"`;
+`"bybit_futures"` and `"kraken_futures"` stand for its `"bybit"` and
+`"kraken_derivatives"`), stored upper case with a HIP-3 market's colon as a
+slash, and the venue and the contract set the `category`, which can be left
+out. Each day is rebuilt from hourly files, a snapshot of the book at the top
+of each hour then every level each update changed, and stored as one state per
+millisecond the book changed, stamped by the venue. Hyperliquid is recorded as
+20-level snapshots alone and Bybit as its 50-level stream: that is the most
+`levels` takes there, and the default. Elsewhere the whole book is recorded,
+`levels` is 200 for a new symbol and goes up to 500, and a side of a thin
+market is simply shorter than asked. Sizes are in the unit of the market's
+tape, OKX's contracts converted (see `ingest_trades` below). Kraken spot is recorded as updates without a snapshot,
+so no book can be rebuilt there and the ingest says so. An hour CryptoHFTData
+has no file for leaves the last state standing, and the updates after it wait
+for the next snapshot; a day without any file raises an error naming it. The
+files are read straight from CryptoHFTData, so there is no `cache_dir`.
+
+```python
+bt.ingest_book("cryptohftdata", "hyperliquid_futures/BTC", symbol_id=6,
+               start="2026-11-16", end="2026-11-16", levels=20)
+```
+
 Depth costs disk and load time, and a perp day is busier than a spot one. BTCUSDT
 linear on 2025-08-20, stored as changes: 266 MB at 500 levels, 158 MB at 200
 from the same archive; loaded with its tape, about 0.85 s and 0.55 s.
@@ -669,7 +713,47 @@ the previous price bought, below it sold, at the same price the side of the last
 move); a side the venue gives is kept. Every print the vendor serves is stored,
 odd lots and off-exchange prints included. A day nobody traded stores nothing.
 The vendors' quotes reach the bars through `bt.attach_quotes(...,
-provider="massive")` or `provider="databento"`; the book stays Bybit's.
+provider="massive")`, `provider="databento"` or `provider="markethistory"`, the
+last one IEX's best bid and offer once a second on US stocks: one venue's book,
+not the national best bid and offer.
+
+Two more vendors serve a tape. `"0xarchive"` (`OXARCHIVE_API_KEY`) reads every
+trade of the UTC day on Hyperliquid (perpetuals, spot, HIP-3) or Lighter,
+stamped to the millisecond, with the aggressor's side from the venue.
+`"markethistory"` (`MARKET_HISTORY_KEY`) reads the datasets that carry trades,
+named by `dataset`: `"futures/tw"` and `"options/tw"` (TAIFEX, stamped to the
+second, the side from the tick rule; an options trade is published once per
+side, so each row counts at half and the sum is the contracts traded), and
+`"crypto/perps"` or `"crypto/spot"`, the prints recorded with the live crypto
+books, with the aggressor's side. Left out, `dataset` follows `category`:
+`"linear"` the perpetuals, `"spot"` the spot pairs.
+
+```python
+bt.ingest_trades("markethistory", "BTCUSDT", symbol_id=5, start="2026-11-02",
+                 end="2026-11-02", category="linear")
+```
+
+`"cryptohftdata"` serves one without a key (`CRYPTOHFTDATA_API_KEY`, when set,
+lifts the free pace of about a file a second), on the venues and symbols of its
+book: every trade of the UTC day from CryptoHFTData's hourly files, stamped by
+the venue to the millisecond, with the aggressor's side. The venue and the
+contract set the `category`, which can be left out: `"spot"` on a spot venue,
+`"inverse"` on a coin-margined contract (`"okx_futures/BTC-USD-SWAP"`),
+`"linear"` on the other contracts, which are stored as perpetuals (on Lighter,
+`"lighter/ETH_USDC"` is the spot pair and `"lighter/ETH"` the perpetual). The
+tape, the book and the bars of a market count in one unit: coins, and USD on
+the inverse contracts of OKX and Kraken (Bitget publishes its coin-margined
+contracts in coins). OKX publishes its swaps in contracts: each size is
+multiplied by the contract's value (`ctVal`), read from OKX's public API, and
+a swap OKX no longer lists is refused when no contract of its family gives
+that value. A day still being recorded is refused, since its last files are
+published about an hour after it ends (UTC). An hour CryptoHFTData has no file for is left out and the rest of the
+day kept; a day without any file raises an error naming it. The tape and the book of a market share its `symbol_id`:
+
+```python
+bt.ingest_trades("cryptohftdata", "hyperliquid_futures/BTC", symbol_id=6,
+                 start="2026-11-16", end="2026-11-16")
+```
 
 Bybit stamps a derivative trade in seconds with a decimal fraction, converted to
 nanoseconds exactly. The fraction is coarser than the engine's nanosecond, and
@@ -4097,6 +4181,21 @@ they are (plain or ZSTD), such as an extract of some symbols. Every symbol
 asked for is read in one pass. ITCH stamps nanoseconds since midnight in New
 York: they are stored as instants (UTC), with New York's offset on the
 session's date.
+
+`provider="markethistory"` (`MARKET_HISTORY_KEY`) reads IEX's book order by
+order from Market History instead of a file, every session from `date` to `end`
+(inclusive; `date` alone is one session), each one from an empty book:
+
+```python
+store = mbt.ingest_mbo(symbols={"AAPL": 1}, date="2026-11-02",
+                       end="2026-11-06", provider="markethistory")
+```
+
+Adds, modifies, cancels and fills become the events below: a modify that only
+lowers an order's size keeps its place in the queue, any other sends it to the
+back. Its prints against no displayed order carry no side, and are given the
+tick rule's. A day with no session (a weekend, a holiday) is skipped, and the
+symbols are filed under `"IEX"`.
 
 ### What is stored
 

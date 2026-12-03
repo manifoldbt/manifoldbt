@@ -24,7 +24,7 @@ def main() -> None:
         help=(
             "binance | bybit | hyperliquid | dydx | bitstamp | deribit | yahoo "
             "| dukascopy | polymarket | lse | databento | massive | 0xarchive "
-            "| markethistory"
+            "| markethistory | cryptohftdata"
         ),
     )
     ing.add_argument("--symbol", required=True, help="e.g. BTCUSDT, ESH5")

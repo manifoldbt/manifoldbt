@@ -5,7 +5,7 @@
 
 [project]
 name = "manifoldbt"
-version = "0.36.0"
+version = "0.37.0rc1"
 description = "Fast Python backtesting with a Rust engine: parameter sweeps, walk-forward, Monte Carlo, realistic execution, Polymarket and Hyperliquid data"
 readme = "README.md"
 requires-python = ">=3.9"

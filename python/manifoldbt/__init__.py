@@ -1032,8 +1032,24 @@ def ingest(
 
     Providers (free): ``"binance"``, ``"bybit"``, ``"hyperliquid"``, ``"dydx"``,
     ``"bitstamp"``, ``"deribit"``, ``"yahoo"`` (alias ``"yfinance"``),
-    ``"dukascopy"``, ``"polymarket"``. Free with your own key: ``"lse"``. Pro:
-    ``"databento"``, ``"massive"``, ``"0xarchive"``, ``"markethistory"``.
+    ``"dukascopy"``, ``"polymarket"``, ``"cryptohftdata"``. Free with your own
+    key: ``"lse"``. Pro: ``"databento"``, ``"massive"``, ``"0xarchive"``,
+    ``"markethistory"``.
+
+    ``"cryptohftdata"`` serves the candles CryptoHFTData records on Binance,
+    Bybit, OKX, Kraken, Bitget, Hyperliquid, Lighter and Aster, spot and
+    futures, without a key (``CRYPTOHFTDATA_API_KEY``, when set, lifts the
+    free tier's pace). The symbol is ``"<venue>/<symbol>"`` in CryptoHFTData's
+    names: ``"binance_futures/BTCUSDT"``, ``"okx_spot/BTC-USDT"``,
+    ``"bybit_futures/BTCUSDT"``, ``"hyperliquid_futures/BTC"``,
+    ``"lighter/BTC"``. It is stored upper case, a HIP-3 market's colon as a
+    slash (``"HYPERLIQUID_FUTURES/CASH/GOLD"``), the name to give ``universe``.
+    The venue sets the asset class. Intervals ``1m``, ``3m``, ``5m``,
+    ``15m``, ``1h``, ``4h``, ``6h`` and ``1d``. A range past the candles
+    CryptoHFTData has published is refused with the date they reach; the
+    trades (:func:`ingest_trades`) are published sooner. Volumes are in
+    coins, and in USD on the inverse contracts of OKX and Kraken, the unit
+    of their tape.
 
     ``"0xarchive"`` (``OXARCHIVE_API_KEY``) serves the full history of
     Hyperliquid and Lighter, where Hyperliquid's own API stops at its last
@@ -1339,6 +1355,17 @@ def ingest_trades(
       ``"crypto/spot"``, with the aggressor's side. Left out, ``dataset``
       follows ``category``: ``"linear"`` the perpetuals, ``"spot"`` the spot
       pairs. ``asset_class`` follows the dataset when left out.
+    * ``"cryptohftdata"`` (``CRYPTOHFTDATA_API_KEY`` optional): every trade of
+      the UTC day on the venue, from CryptoHFTData's hourly files, stamped by
+      the venue to the millisecond, with the aggressor's side. Symbols as for
+      :func:`ingest` (``"binance_futures/BTCUSDT"``, ``"okx_spot/BTC-USDT"``);
+      the venue and the contract set the ``category`` (``"spot"``,
+      ``"linear"``, ``"inverse"``), which can be left out. The tape, the
+      book and the bars of a market count in one unit: coins, and USD on
+      the inverse contracts of OKX and Kraken. OKX publishes its swaps in
+      contracts, and each size is multiplied by the contract's value, read
+      from OKX's public API. A day still being recorded is refused: its
+      last files are published about an hour after it ends (UTC).
 
     ``"polymarket"``, free and without a key, serves the trades of one outcome
     of a market, ``symbol="will-x-happen/Yes"``, stamped to the second. Both
@@ -1402,7 +1429,8 @@ def ingest_trades(
 
     Args:
         provider: ``"bybit"``, ``"binance"``, ``"massive"``, ``"databento"``,
-            ``"0xarchive"``, ``"markethistory"`` or ``"polymarket"``.
+            ``"0xarchive"``, ``"markethistory"``, ``"cryptohftdata"`` or
+            ``"polymarket"``.
         symbol: Symbol on the venue (e.g. ``"BTCUSDT"``), or
             ``"<market-slug>/<outcome>"`` on Polymarket.
         symbol_id: Store id for the symbol, the same as its book's.
@@ -1523,6 +1551,20 @@ def ingest_book(
     day of the range must hold the start of a recording, where the book is
     known in full.
 
+    ``"cryptohftdata"`` (``CRYPTOHFTDATA_API_KEY`` optional) rebuilds each day
+    from CryptoHFTData's hourly files: a snapshot of the book at the top of
+    each hour, then every level each update changed, one state per
+    millisecond the book changed, stamped by the venue. Symbols as for
+    :func:`ingest` (``"binance_futures/BTCUSDT"``, ``"lighter/BTC"``), which
+    set the ``category``. Hyperliquid is recorded as 20-level snapshots
+    alone, Bybit as its 50-level stream, and ``levels`` is refused deeper
+    than that; elsewhere the whole book is recorded and a thin market's side
+    is shorter than ``levels``. Sizes are in the unit of the market's tape
+    (see :func:`ingest_trades`), OKX's contracts converted. Kraken spot is recorded without snapshots: no book can be
+    rebuilt there. An hour without a file leaves the last state standing,
+    the updates after it wait for the next snapshot, and a day without any
+    file raises a named error.
+
     Each day is read from the file Bybit published for it, whichever depth
     that is. A day it did not publish raises a named error rather than
     returning nothing. One symbol is one market: a store that already holds
@@ -1550,8 +1592,10 @@ def ingest_book(
     strategy authoring guide.
 
     Args:
-        provider: ``"bybit"``, ``"0xarchive"`` or ``"markethistory"``.
-        symbol: Symbol on the venue (e.g. ``"BTCUSDT"``).
+        provider: ``"bybit"``, ``"cryptohftdata"``, ``"0xarchive"`` or
+            ``"markethistory"``.
+        symbol: Symbol on the venue (e.g. ``"BTCUSDT"``), or
+            ``"<venue>/<symbol>"`` on CryptoHFTData.
         symbol_id: Store id for the symbol, as for :func:`ingest`.
         start: First day, ``YYYY-MM-DD``.
         end: Last day, inclusive.

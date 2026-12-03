@@ -354,8 +354,9 @@ runs each of these checks on the same strategy and prints what each concludes.
 ## What you can build
 
 **Data.** Built-in connectors, all returning a store ready for `mbt.run`:
-Binance, Bybit, Hyperliquid, dYdX, Bitstamp, Deribit, Yahoo Finance, Dukascopy
-and Polymarket on every tier, London Strategic Edge on every tier with your own free
+Binance, Bybit, Hyperliquid, dYdX, Bitstamp, Deribit, Yahoo Finance, Dukascopy,
+Polymarket and CryptoHFTData (candles, trades and order books of the major
+crypto venues) on every tier, London Strategic Edge on every tier with your own free
 key, Databento, Massive, 0xArchive (the full history of Hyperliquid and
 Lighter) and Market History (stocks, options, futures, FX and crypto, from one
 second to one day) with Pro. Or bring your own CSV (standard, MetaTrader 4 and
