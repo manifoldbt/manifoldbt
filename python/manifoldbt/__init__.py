@@ -42,6 +42,7 @@ from manifoldbt._native import (
     DataStore,
     activate,
     _flush_usage as _flush_usage_native,
+    _run_wait_stats as _run_wait_stats_native,
     license_expiry as _license_expiry,
     license_info as _license_info,
     _grant_couvre,
@@ -197,9 +198,19 @@ def _warn_pro(msg: str) -> None:
 
 def _print_pro_summary() -> None:
     """Print collected Pro warnings at exit."""
-    if _pro_warnings:
+    lines = list(_pro_warnings)
+    try:
+        waited, seconds = _run_wait_stats_native()
+    except Exception:
+        waited, seconds = 0, 0.0
+    if waited:
+        # Said at exit too: the warning at the first run scrolls away, and a
+        # timing taken on Community must not be read as the engine's speed.
+        # The total only: with the count beside it the rule could be read back.
+        lines.append(f"Community waits added {seconds:.1f} s to this run (not engine time)")
+    if lines:
         _console.say()
-        for w in _pro_warnings:
+        for w in lines:
             _console.say(_console.paint(f"[!] {w} -- Pro feature", "38;5;214"))
         _console.say(_console.paint("  -> upgrade at www.manifoldbt.com", "38;5;214"))
 

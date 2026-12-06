@@ -516,6 +516,10 @@ class Expr:
     def rolling_std(self, window: Period) -> Expr:
         """Rolling population standard deviation over ``window``.
 
+        Computed on deviations from a reference that moves with the window, so
+        a price series keeps its digits (the error stays under one ulp of the
+        price) and a constant window gives exactly 0.
+
         A window is a BAR COUNT (``20``) or a DURATION
         (``Interval.seconds(30)``). A duration reads the window
         ``(t - d, t]`` on the bar timestamps, so a gappy grid -- one-second
@@ -546,6 +550,10 @@ class Expr:
     def rolling_min(self, window: Period) -> Expr:
         """Rolling minimum over ``window``.
 
+        A window that holds a NaN has no minimum (NaN), as for
+        ``rolling_mean``: an indicator's warm-up or a missing bar makes the
+        window incomplete, and its extremum would be read off part of it.
+
         A window is a BAR COUNT (``20``) or a DURATION
         (``Interval.seconds(30)``). A duration reads the window
         ``(t - d, t]`` on the bar timestamps, so a gappy grid -- one-second
@@ -560,6 +568,9 @@ class Expr:
 
     def rolling_max(self, window: Period) -> Expr:
         """Rolling maximum over ``window``.
+
+        A window that holds a NaN has no maximum (NaN), as for
+        ``rolling_mean``.
 
         A window is a BAR COUNT (``20``) or a DURATION
         (``Interval.seconds(30)``). A duration reads the window
@@ -609,6 +620,9 @@ class Expr:
 
     def zscore(self, window: Period) -> Expr:
         """Rolling z-score over ``window`` (population standard deviation).
+
+        NaN until the window is full, when it holds a NaN, and when it is
+        constant (a zero standard deviation has no z-score).
 
         A window is a BAR COUNT (``20``) or a DURATION
         (``Interval.seconds(30)``). A duration reads the window

@@ -546,9 +546,36 @@ re-check needs the general loop. `run()` is unaffected either way.
 `execution_price="AtOpen"` fills at the **open of the execution bar** -- the
 signal row shifted by `signal_delay`. With `signal_delay=1` that is the honest
 intraday convention: the bar closes, the signal is computed, and the order
-reaches the market at the next bar's opening print. Sizing, equity and the
-duplicate-signal check keep reading the execution bar's close, exactly as under
-`AtClose`; only the fill price moves.
+reaches the market at the next bar's opening print.
+
+**A market order is sized at the open of the execution bar.** A fraction of
+equity is converted to units with that open, on an equity marked at that open
+(each symbol at its own open), and the position cap (`max_position_pct`) is
+measured at that open too. The equity is the one standing at the open: a stop
+that triggers later in the same bar does not size the order. The close of the
+execution bar is not known when the order leaves, so it plays no part: a target
+of 50% buys 50% of the equity at the opening print, whatever the bar does
+afterwards. An open that is missing (NaN) falls back to the close for the fill
+and for the sizing alike.
+
+What this rule does not cover:
+
+- a resting entry order (`limit_entry`, `stop_entry`) keeps its own rule: the
+  close, or its own level with `size_at_fill_price`. An order that only reduces
+  the position leaves at the market even with an entry order configured, and is
+  sized at the open like any market order;
+- with `fill_model={"intra_bar_price": "TypicalPrice"}` or `"OhlcAverage"`,
+  the order is sized at the open and fills at the bar's average;
+- with a participation cap (`max_participation_rate`), the size is set once, at
+  the open of the first execution bar, and the remainder fills at the following
+  bars;
+- a custom execution price is sized at the close.
+
+Up to 0.36.0 the quantity was computed with the execution bar's close while the
+fill was booked at its open. On bars that move between their open and their
+close (daily bars above all) this made the quantity depend on a later price,
+and let the notional at the fill exceed the cap. Backtests that combine
+`AtOpen` with a fraction sizing give different results in later versions.
 
 **AtOpen keeps the fast kernel, and the GPU.** Sweeping it costs the same as
 sweeping `AtClose` (measured within 5% on a one-second store), and
@@ -627,6 +654,22 @@ range that crosses into a shallower day is refused before anything is
 downloaded, with the day to end it before. A store keeps one depth and one
 market per symbol: later days follow the depth the symbol is stored at.
 
+Two data vendors fill the same book, with your own key in the environment.
+`"0xarchive"` (`OXARCHIVE_API_KEY`) serves the book 0xArchive recorded on
+Hyperliquid (perpetuals, spot, HIP-3) and Lighter, each row a snapshot of both
+sides: Hyperliquid is recorded 20 levels deep, the most `levels` takes there,
+and Lighter whole, up to 500. `"markethistory"` (`MARKET_HISTORY_KEY`) serves
+the crypto books Market History records live from Binance, every price-level
+change, `category="linear"` the perpetuals and `"spot"` the spot pairs: the
+book is rebuilt from those changes and stored at each event that moves the
+`levels` kept, the state carried from one day to the next, and the first day of
+the range must hold the start of a recording, where the book is known in full.
+
+```python
+bt.ingest_book("markethistory", "BTCUSDT", symbol_id=5, start="2026-11-02",
+               end="2026-11-02", category="linear")
+```
+
 Depth costs disk and load time, and a perp day is busier than a spot one. BTCUSDT
 linear on 2025-08-20, stored as changes: 266 MB at 500 levels, 158 MB at 200
 from the same archive; loaded with its tape, about 0.85 s and 0.55 s.
@@ -669,7 +712,25 @@ the previous price bought, below it sold, at the same price the side of the last
 move); a side the venue gives is kept. Every print the vendor serves is stored,
 odd lots and off-exchange prints included. A day nobody traded stores nothing.
 The vendors' quotes reach the bars through `bt.attach_quotes(...,
-provider="massive")` or `provider="databento"`; the book stays Bybit's.
+provider="massive")`, `provider="databento"` or `provider="markethistory"`, the
+last one IEX's best bid and offer once a second on US stocks: one venue's book,
+not the national best bid and offer.
+
+Two more vendors serve a tape. `"0xarchive"` (`OXARCHIVE_API_KEY`) reads every
+trade of the UTC day on Hyperliquid (perpetuals, spot, HIP-3) or Lighter,
+stamped to the millisecond, with the aggressor's side from the venue.
+`"markethistory"` (`MARKET_HISTORY_KEY`) reads the datasets that carry trades,
+named by `dataset`: `"futures/tw"` and `"options/tw"` (TAIFEX, stamped to the
+second, the side from the tick rule; an options trade is published once per
+side, so each row counts at half and the sum is the contracts traded), and
+`"crypto/perps"` or `"crypto/spot"`, the prints recorded with the live crypto
+books, with the aggressor's side. Left out, `dataset` follows `category`:
+`"linear"` the perpetuals, `"spot"` the spot pairs.
+
+```python
+bt.ingest_trades("markethistory", "BTCUSDT", symbol_id=5, start="2026-11-02",
+                 end="2026-11-02", category="linear")
+```
 
 Bybit stamps a derivative trade in seconds with a decimal fraction, converted to
 nanoseconds exactly. The fraction is coarser than the engine's nanosecond, and
@@ -4097,6 +4158,21 @@ they are (plain or ZSTD), such as an extract of some symbols. Every symbol
 asked for is read in one pass. ITCH stamps nanoseconds since midnight in New
 York: they are stored as instants (UTC), with New York's offset on the
 session's date.
+
+`provider="markethistory"` (`MARKET_HISTORY_KEY`) reads IEX's book order by
+order from Market History instead of a file, every session from `date` to `end`
+(inclusive; `date` alone is one session), each one from an empty book:
+
+```python
+store = mbt.ingest_mbo(symbols={"AAPL": 1}, date="2026-11-02",
+                       end="2026-11-06", provider="markethistory")
+```
+
+Adds, modifies, cancels and fills become the events below: a modify that only
+lowers an order's size keeps its place in the queue, any other sends it to the
+back. Its prints against no displayed order carry no side, and are given the
+tick rule's. A day with no session (a weekend, a holiday) is skipped, and the
+symbols are filed under `"IEX"`.
 
 ### What is stored
 

@@ -193,7 +193,11 @@ def cci(period: int = 20, *, h: Expr = None, l: Expr = None, c: Expr = None) -> 
 
 
 def adx(period: int = 14, *, h: Expr = None, l: Expr = None, c: Expr = None) -> Expr:
-    """Average Directional Index (native Rust).
+    """Average Directional Index (native Rust, Wilder's smoothing).
+
+    +DM, -DM and the true range are Wilder sums seeded on the first ``period``
+    bars; the ADX is the Wilder average of DX, first defined at bar
+    ``2 * period - 1``. Same definition as ``plus_di`` / ``minus_di``.
 
     Args:
         h, l, c: Custom high/low/close columns (e.g. exo columns).
@@ -245,7 +249,9 @@ def true_range(*, h: Expr = None, l: Expr = None, c: Expr = None) -> Expr:
 
 
 def natr(period: int = 14, *, h: Expr = None, l: Expr = None, c: Expr = None) -> Expr:
-    """Normalized ATR (native Rust).
+    """Normalized ATR (native Rust): ``100 * atr(period) / close``.
+
+    Reads the same Wilder ATR as ``atr(period)``.
 
     Args:
         h, l, c: Custom high/low/close columns. Defaults to native bar columns.
@@ -257,7 +263,9 @@ def keltner_channels(
     period: int = 20, multiplier: float = 1.5,
     *, h: Expr = None, l: Expr = None, c: Expr = None,
 ) -> Tuple[Expr, Expr, Expr]:
-    """Keltner Channels (native Rust).
+    """Keltner Channels (native Rust): ``ema(close, period) +/- multiplier * atr(period)``.
+
+    The band width is the same Wilder ATR as ``atr(period)``.
 
     Args:
         h, l, c: Custom high/low/close columns. Defaults to native bar columns.
@@ -276,7 +284,7 @@ def supertrend(
     period: int = 10, multiplier: float = 3.0,
     *, h: Expr = None, l: Expr = None, c: Expr = None,
 ) -> Expr:
-    """SuperTrend indicator (native Rust).
+    """SuperTrend indicator (native Rust), on the Wilder ATR of ``atr(period)``.
 
     Args:
         h, l, c: Custom high/low/close columns. Defaults to native bar columns.
@@ -385,7 +393,16 @@ def rolling_median(source: Expr, window: int) -> Expr:
 
 
 def parabolic_sar(af_start: float = 0.02, af_max: float = 0.2) -> Expr:
-    """Parabolic SAR (native Rust, uses high/low)."""
+    """Parabolic SAR (native Rust, uses high/low), Wilder's rules.
+
+    The first two highs give the initial direction (long when
+    ``high[1] >= high[0]``, with the SAR at ``low[0]``; short otherwise, at
+    ``high[0]``), as in TA-Lib. The acceleration factor rises by ``af_start``
+    at every new extreme point, the first one included, up to ``af_max``.
+    TA-Lib does not raise it on that first new extreme, so the two series
+    differ from there on: Parabolic SAR implementations do not agree on this
+    detail, and every value depends on the whole path before it.
+    """
     return Expr("ParabolicSar", high, low, _resolve_span(af_start), _resolve_span(af_max))
 
 
@@ -599,11 +616,21 @@ def trix(source: Expr = None, period: int = 15) -> Expr:
 
 
 def stoch_rsi(source: Expr = None, period: int = 14, rsi_period: int = 14) -> Expr:
-    """Stochastic RSI: the stochastic oscillator applied to the RSI, in [0, 1]."""
+    """Stochastic RSI: the stochastic oscillator applied to the RSI, in [0, 1].
+
+    NaN until the window holds ``period`` RSI values, i.e. for the first
+    ``rsi_period + period - 1`` bars.
+    """
     r = rsi(source if source is not None else close, rsi_period)
     lowest = r.rolling_min(period)
     highest = r.rolling_max(period)
-    return (r - lowest) / (highest - lowest + lit(1e-12))
+    # rolling_min / rolling_max skip the NaN rows of the RSI's warm-up, so the
+    # first windows hold one or two points and the ratio came out as 0.0 or
+    # 1.0: extremes read off a window that is not there yet. rolling_mean is
+    # NaN until the window holds `period` real RSI values, and NaN * 0 stays
+    # NaN, which is exactly the mask wanted.
+    full_window = r.rolling_mean(period) * lit(0.0)
+    return (r - lowest) / (highest - lowest + lit(1e-12)) + full_window
 
 
 def stoch_d(period: int = 14, d_period: int = 3,
@@ -653,11 +680,22 @@ def vortex(period: int = 14, *, h: Expr = None, l: Expr = None, c: Expr = None) 
 
 
 def cmf(period: int = 20, *, h: Expr = None, l: Expr = None, c: Expr = None, v: Expr = None) -> Expr:
-    """Chaikin Money Flow: volume-weighted close position over the window."""
+    """Chaikin Money Flow: volume-weighted close position over the window.
+
+    In [-1, 1]; 0 on a window where no bar traded any volume.
+    """
     _h, _l, _c, _v = _given(h, high), _given(l, low), _given(c, close), _given(v, volume)
     eps = lit(1e-12)
     mfm = ((_c - _l) - (_h - _c)) / (_h - _l + eps)
-    return (mfm * _v).rolling_sum(period) / (_v.rolling_sum(period) + eps)
+    flow = (mfm * _v).rolling_sum(period) / (_v.rolling_sum(period) + eps)
+    # A window with no volume has no money flow. Its rolling sums are not
+    # exactly zero (a running sum keeps a residue of the volumes that left),
+    # and a residue of 1e-13 over a guard of 1e-12 gave values outside
+    # [-1, 1]. The rolling maximum is exact: volume is never negative, so a
+    # maximum of zero means every bar of the window traded nothing. Written as
+    # "== 0" so that the warm-up, where the maximum is NaN, keeps the NaN of
+    # `flow` instead of reading as zero.
+    return when(_v.rolling_max(period) == lit(0.0), lit(0.0), flow)
 
 
 # ---------------------------------------------------------------------------
