@@ -83,6 +83,163 @@ def make_universe(rows: int, count: int, *, seed: int = DEFAULT_SEED) -> dict:
     return {i + 1: make_ohlcv(rows, seed=seed + 1000 * i) for i in range(count)}
 
 
+def _bars_from_close(close: np.ndarray, first_open: float, rng, vol: float,
+                     freq: str, start: str) -> pd.DataFrame:
+    """Gap-free OHLCV around a close series, by the rules ``make_ohlcv`` uses."""
+    rows = len(close)
+    open_ = np.empty(rows, dtype=np.float64)
+    open_[0] = first_open
+    open_[1:] = close[:-1]
+    wick = rng.uniform(0.2, 1.8, size=rows) * vol * close
+    high = np.maximum(open_, close) + wick
+    low = np.maximum(np.minimum(open_, close) - wick, 1e-8)
+    return pd.DataFrame(
+        {
+            "timestamp": pd.date_range(start, periods=rows, freq=freq, tz="UTC"),
+            "open": open_,
+            "high": high,
+            "low": low,
+            "close": close,
+            "volume": rng.uniform(100.0, 10_000.0, size=rows),
+        }
+    )
+
+
+def _mean_reverting(shocks: np.ndarray, reversion: float) -> np.ndarray:
+    """An Ornstein-Uhlenbeck level: ``s[t] = (1 - reversion) * s[t-1] + shock[t]``.
+
+    A plain Python loop on purpose. Each step is one multiplication and one
+    addition on doubles, rounded the same way on every CPU; a vectorised filter
+    would be free to reassociate them.
+    """
+    keep = 1.0 - reversion
+    level = 0.0
+    out = np.empty(len(shocks), dtype=np.float64)
+    for i, shock in enumerate(shocks.tolist()):
+        level = keep * level + shock
+        out[i] = level
+    return out
+
+
+# Seed offsets of the derived datasets, far from the ones `make_universe` uses
+# (multiples of 1000 from the base), so no two series ever share a stream.
+_PAIR_OFFSET = 500_000
+_FACTOR_OFFSET = 700_000
+
+
+def make_pair(
+    rows: int,
+    *,
+    seed: int = DEFAULT_SEED,
+    freq: str = "1min",
+    start: str = "2020-01-01",
+    vol: float = 3e-4,
+    drift: float = 2e-7,
+    loading: float = 0.8,
+    reversion: float = 0.02,
+    spread_vol: float = 8e-4,
+    first_price: float = 50.0,
+) -> dict:
+    """Two cointegrated series, ``{"PAIRX": frame, "PAIRY": frame}``.
+
+    ``PAIRX`` is ``make_ohlcv(rows)`` bit for bit. ``PAIRY`` moves with it
+    through a fixed loading and carries a mean-reverting spread on top:
+
+        ret_y[t] = loading * ret_x[t] + (s[t] - s[t-1])
+        s[t]     = (1 - reversion) * s[t-1] + shock[t]
+
+    so the log of ``PAIRY`` stays within ``s`` of ``loading`` times the log of
+    ``PAIRX`` (up to second-order terms that drift slowly, which is what a
+    rolling hedge ratio is for). ``s`` has a half-life of ``ln 2 / reversion``
+    bars, 35 at the default, and a stationary standard deviation of
+    ``spread_vol / sqrt(2 * reversion)``, 0.4% at the default.
+
+    Additions and multiplications only, like the walk itself: the returns of
+    ``PAIRX`` are its own draws again, not a ratio of its closes, and the close
+    is a sequential product.
+    """
+    base = make_ohlcv(rows, seed=seed, freq=freq, start=start, vol=vol, drift=drift)
+    ret_x = np.random.default_rng(seed).normal(drift, vol, size=rows)
+
+    rng = np.random.default_rng(seed + _PAIR_OFFSET)
+    spread = _mean_reverting(rng.normal(0.0, spread_vol, size=rows), reversion)
+    step = np.empty(rows, dtype=np.float64)
+    step[0] = spread[0]
+    step[1:] = spread[1:] - spread[:-1]
+    close = first_price * np.cumprod(1.0 + (loading * ret_x + step))
+    other = _bars_from_close(close, first_price, rng, vol, freq, start)
+    return {"PAIRX": base, "PAIRY": other}
+
+
+def make_factor_universe(
+    rows: int,
+    count: int,
+    *,
+    seed: int = DEFAULT_SEED,
+    freq: str = "1min",
+    start: str = "2020-01-01",
+    factor_vol: float = 2e-4,
+    idio_vol: float = 2e-4,
+    reversion: float = 0.01,
+    dislocation_vol: float = 5e-4,
+    drift: float = 2e-7,
+) -> dict:
+    """``count`` series that share one factor, ``{"X01": frame, ...}``.
+
+    Each return is a loading on a common factor, an idiosyncratic shock, and
+    the step of a mean-reverting dislocation of the asset's own:
+
+        ret_i[t] = loading_i * f[t] + e_i[t] + (s_i[t] - s_i[t-1])
+
+    The loadings are spread evenly from 0.5 to 1.5. The dislocation is what a
+    cross-sectional reversal strategy trades: an asset that ran ahead of the
+    others over the last hour tends to give some of it back. Without it the
+    workload would be a fee-paying random book, which no one runs.
+
+    The idiosyncratic shocks are continuous and independent, so two assets
+    never share a trailing return: the ranks are free of ties, which
+    ``test_data.py`` checks rather than assumes.
+    """
+    factor = np.random.default_rng(seed + _FACTOR_OFFSET).normal(0.0, factor_vol, size=rows)
+    frames = {}
+    for i in range(count):
+        rng = np.random.default_rng(seed + _FACTOR_OFFSET + 1000 * (i + 1))
+        loading = 0.5 + i / (count - 1) if count > 1 else 1.0
+        own = rng.normal(drift, idio_vol, size=rows)
+        dislocation = _mean_reverting(rng.normal(0.0, dislocation_vol, size=rows), reversion)
+        step = np.empty(rows, dtype=np.float64)
+        step[0] = dislocation[0]
+        step[1:] = dislocation[1:] - dislocation[:-1]
+        close = 100.0 * np.cumprod(1.0 + (loading * factor + own + step))
+        frames["X%02d" % (i + 1)] = _bars_from_close(
+            close, 100.0, rng, factor_vol + idio_vol, freq, start)
+    return frames
+
+
+def workload_frames(params: dict, base: pd.DataFrame) -> dict:
+    """Symbol -> frame for a workload that trades a derived dataset.
+
+    Every adapter calls this with the workload's parameters and the frame the
+    runner generated, so the three engines cannot be handed different series.
+    The dict order is the symbol order: the first symbol gets id 1.
+    """
+    kind = params.get("data")
+    if kind == "pair":
+        return make_pair(len(base))
+    if kind == "factor_universe":
+        return make_factor_universe(len(base), int(params["assets"]))
+    raise KeyError("no derived dataset named {!r}".format(kind))
+
+
+def digest_frames(frames: dict) -> str:
+    """One fingerprint for a set of series, symbol names included."""
+    h = hashlib.sha256()
+    for symbol, frame in frames.items():
+        h.update(symbol.encode("ascii"))
+        h.update(digest(frame).encode("ascii"))
+    return h.hexdigest()[:16]
+
+
 def digest(df: pd.DataFrame) -> str:
     """Short content fingerprint of the bars, recorded in the result envelope.
 

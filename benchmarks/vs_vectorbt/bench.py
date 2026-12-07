@@ -289,13 +289,26 @@ def _warm_and_gate(key: str, runners: Dict[str, Callable]) -> Dict[str, Any]:
     }
 
 
+def _data_digest(key: str, frame) -> str:
+    """Fingerprint of the series this workload trades.
+
+    For most of them that is the generated frame. A workload on a derived
+    dataset (a pair, a universe with a common factor) is fingerprinted on that
+    dataset, symbol by symbol, since that is what a re-run has to reproduce.
+    """
+    params = WORKLOADS[key].params
+    if "data" in params:
+        return data_mod.digest_frames(data_mod.workload_frames(params, frame))
+    return data_mod.digest(frame)
+
+
 def _entry(key: str, bars: int, frame, verdicts: Dict[str, Any], engines_run: List[str],
            active: List[str]):
     entry: Dict[str, Any] = {
         "workload": key,
         "title": WORKLOADS[key].title,
         "bars": bars,
-        "data_digest": data_mod.digest(frame),
+        "data_digest": _data_digest(key, frame),
         "engines": engines_run,
         "parity": verdicts,
         "status": _roll_up(verdicts),
