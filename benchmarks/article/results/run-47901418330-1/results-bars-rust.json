@@ -1,0 +1,2761 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-07T20:51:49.271742+00:00",
+  "environment": {
+    "os": "Linux",
+    "os_release": "7.0.0-1020-azure",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logical_cores": 4,
+    "ram_gb": 16.8,
+    "python": "3.12.16",
+    "versions": {
+      "manifoldbt": "0.36.1",
+      "vectorbt": "1.2.2",
+      "raptorbt": "0.9.0",
+      "nautilus_trader": "1.231.0",
+      "numpy": "2.5.5",
+      "numba": "0.68.1",
+      "pandas": "3.1.2"
+    },
+    "runner": "GitHub Actions 1000001784",
+    "ci": true,
+    "run_url": "https://github.com/manifoldbt/manifoldbt/actions/runs/47901418330",
+    "commit": "bb2d1303fb4e34a1360beaf3e5d957e49eb844b0",
+    "pinned_cores": null,
+    "engines": [
+      "manifoldbt",
+      "vectorbt",
+      "nautilus_trader"
+    ],
+    "engine_max_bars": {
+      "nautilus_trader": 100000
+    },
+    "engine_max_sweep_combos": {
+      "nautilus_trader": 64
+    }
+  },
+  "reference": "manifoldbt",
+  "engines": [
+    "manifoldbt",
+    "vectorbt",
+    "nautilus_trader"
+  ],
+  "reps": 7,
+  "results": [
+    {
+      "workload": "sma_cross",
+      "title": "SMA 30/150 crossover, long-only, no cost",
+      "bars": 100000,
+      "data_digest": "f6e413e413e61a53",
+      "engines": [
+        "manifoldbt",
+        "vectorbt",
+        "nautilus_trader"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 2.037268131971359e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 0.0
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.06552457977030235,
+              "final_equity": 106552.45797703024,
+              "round_trips": 451,
+              "fills": 902,
+              "total_fees": 0.0
+            },
+            "vectorbt": {
+              "total_return": 0.06552457977030426,
+              "final_equity": 106552.45797703044,
+              "round_trips": 451,
+              "fills": null,
+              "total_fees": 0.0
+            }
+          },
+          "note": ""
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 4.330242518335581e-11,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 0.0
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.06552457977030235,
+              "final_equity": 106552.45797703024,
+              "round_trips": 451,
+              "fills": 902,
+              "total_fees": 0.0
+            },
+            "nautilus_trader": {
+              "total_return": 0.06552457972699988,
+              "final_equity": 106552.4579727,
+              "round_trips": 451,
+              "fills": 902,
+              "total_fees": 0.0
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "paired_with": [
+        "sma_cross_metrics"
+      ],
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.003604311999993115,
+            0.0048506679999889,
+            0.004810319000000618,
+            0.005213636999997107,
+            0.004939881000012747,
+            0.004801995999997644,
+            0.005144040000004679
+          ],
+          "min_s": 0.003604311999993115,
+          "median_s": 0.0048506679999889,
+          "max_s": 0.005213636999997107,
+          "iqr_s": 0.0003420440000070357,
+          "iqr_over_median": 0.0705148239392633
+        },
+        "vectorbt": {
+          "samples_s": [
+            0.13916576200000463,
+            0.2676506890000212,
+            0.136618483999996,
+            0.27826120299999957,
+            0.14030625699999177,
+            0.27626015399999915,
+            0.14319529100001205
+          ],
+          "min_s": 0.136618483999996,
+          "median_s": 0.14319529100001205,
+          "max_s": 0.27826120299999957,
+          "iqr_s": 0.1370943919999945,
+          "iqr_over_median": 0.9573945556630279
+        },
+        "nautilus_trader": {
+          "samples_s": [
+            4.669275715000026,
+            4.745951083999984,
+            4.697587053000007,
+            4.859836325999993,
+            4.791431547000002,
+            4.886829007000017,
+            4.643180890999986
+          ],
+          "min_s": 4.643180890999986,
+          "median_s": 4.745951083999984,
+          "max_s": 4.886829007000017,
+          "iqr_s": 0.19056061099996668,
+          "iqr_over_median": 0.040152249280950944
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 38.610908822618704,
+          "min": 27.83712626649128,
+          "max": 57.53027574369798
+        },
+        "nautilus_trader": {
+          "median_of_ratios": 976.564559023924,
+          "min": 902.6331231863986,
+          "max": 1295.4693475506408
+        }
+      },
+      "noisy": true,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.9989447090183908,
+        "nautilus_trader": 1.0001774602252822
+      }
+    },
+    {
+      "workload": "sma_cross_metrics",
+      "title": "SMA 30/150 crossover, with a performance summary",
+      "bars": 100000,
+      "data_digest": "f6e413e413e61a53",
+      "engines": [
+        "manifoldbt",
+        "vectorbt",
+        "nautilus_trader"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 2.037268131971359e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 0.0,
+            "max_drawdown_rel": 1.4217536369471578e-15,
+            "advisory_ratio_rel": {
+              "sharpe": 0.019738981745476065,
+              "sortino": 0.028733597705797927,
+              "volatility": 0.006628159308143959
+            }
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.06552457977030235,
+              "final_equity": 106552.45797703024,
+              "round_trips": 451,
+              "fills": 902,
+              "total_fees": 0.0,
+              "max_drawdown": -0.07808828448007843,
+              "sharpe": 2.046447206847637,
+              "sortino": 3.9171646026603506,
+              "volatility": 0.16872364573866735
+            },
+            "vectorbt": {
+              "total_return": 0.06552457977030426,
+              "final_equity": 106552.45797703044,
+              "round_trips": 451,
+              "fills": null,
+              "total_fees": 0.0,
+              "max_drawdown": -0.07808828448007832,
+              "sharpe": 2.087655398652483,
+              "sortino": 4.03304859862106,
+              "volatility": 0.16984943485125972
+            }
+          },
+          "note": ""
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 4.330242518335581e-11,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 0.0,
+            "max_drawdown_absent": true,
+            "ratio_basis": "native"
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.06552457977030235,
+              "final_equity": 106552.45797703024,
+              "round_trips": 451,
+              "fills": 902,
+              "total_fees": 0.0,
+              "max_drawdown": -0.07808828448007843,
+              "sharpe": 2.046447206847637,
+              "sortino": 3.9171646026603506,
+              "volatility": 0.16872364573866735
+            },
+            "nautilus_trader": {
+              "total_return": 0.06552457972699988,
+              "final_equity": 106552.4579727,
+              "round_trips": 451,
+              "fills": 902,
+              "total_fees": 0.0,
+              "max_drawdown": null,
+              "sharpe": 1.7883767980329837,
+              "sortino": 3.1735725831042556,
+              "volatility": 0.14751974319351674
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "paired_with": [
+        "sma_cross"
+      ],
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.004868751000003613,
+            0.005393038000022443,
+            0.004912300000000869,
+            0.0050939790000086305,
+            0.005130502999975306,
+            0.004848125000023629,
+            0.0048050780000039595
+          ],
+          "min_s": 0.0048050780000039595,
+          "median_s": 0.004912300000000869,
+          "max_s": 0.005393038000022443,
+          "iqr_s": 0.00028237799995167734,
+          "iqr_over_median": 0.057483867017818005
+        },
+        "vectorbt": {
+          "samples_s": [
+            0.6614311140000098,
+            0.5209479979999969,
+            0.6629702740000027,
+            0.5193540209999981,
+            0.6564511729999936,
+            0.5053540419999933,
+            0.6524403989999996
+          ],
+          "min_s": 0.5053540419999933,
+          "median_s": 0.6524403989999996,
+          "max_s": 0.6629702740000027,
+          "iqr_s": 0.1420770930000117,
+          "iqr_over_median": 0.21776256224748552
+        },
+        "nautilus_trader": {
+          "samples_s": [
+            4.691260136000011,
+            4.8660877760000005,
+            4.934077888000019,
+            5.007633156999987,
+            4.871308505999991,
+            4.86280064799999,
+            4.727587982000017
+          ],
+          "min_s": 4.691260136000011,
+          "median_s": 4.8660877760000005,
+          "max_s": 5.007633156999987,
+          "iqr_s": 0.2064899060000016,
+          "iqr_over_median": 0.04243448032697419
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 127.95064597041521,
+          "min": 96.59638927035726,
+          "max": 135.852319003276
+        },
+        "nautilus_trader": {
+          "median_of_ratios": 983.0494309048981,
+          "min": 902.2906525004553,
+          "max": 1004.4333383545684
+        }
+      },
+      "noisy": true,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.9954656013019558,
+        "nautilus_trader": 1.0002721937925845
+      }
+    },
+    {
+      "workload": "sma_cross",
+      "title": "SMA 30/150 crossover, long-only, no cost",
+      "bars": 1000000,
+      "data_digest": "ac3e442a94f3cd06",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 6.257323548197746e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 0.0
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.1746603062593124,
+              "final_equity": 117466.03062593123,
+              "round_trips": 4539,
+              "fills": 9079,
+              "total_fees": 0.0
+            },
+            "vectorbt": {
+              "total_return": 0.1746603062593186,
+              "final_equity": 117466.03062593186,
+              "round_trips": 4539,
+              "fills": null,
+              "total_fees": 0.0
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "paired_with": [
+        "sma_cross_metrics"
+      ],
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.025305014999986497,
+            0.024789728000001787,
+            0.02384814500001653,
+            0.023820319999970252,
+            0.02361697800000684,
+            0.023705714999948668,
+            0.023519175999979325
+          ],
+          "min_s": 0.023519175999979325,
+          "median_s": 0.023820319999970252,
+          "max_s": 0.025305014999986497,
+          "iqr_s": 0.0011727499999949487,
+          "iqr_over_median": 0.04923317570865603
+        },
+        "vectorbt": {
+          "samples_s": [
+            1.5219208139999978,
+            1.631213721999984,
+            1.511459575999993,
+            1.6129229009999904,
+            1.7141790670000319,
+            1.473141795999993,
+            1.7424330000000054
+          ],
+          "min_s": 1.473141795999993,
+          "median_s": 1.6129229009999904,
+          "max_s": 1.7424330000000054,
+          "iqr_s": 0.20271949100003894,
+          "iqr_over_median": 0.12568455124194441
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 65.80200161937503,
+          "min": 60.143051248964284,
+          "max": 74.08563123136359
+        }
+      },
+      "noisy": false,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.995782124254597
+      }
+    },
+    {
+      "workload": "sma_cross_metrics",
+      "title": "SMA 30/150 crossover, with a performance summary",
+      "bars": 1000000,
+      "data_digest": "ac3e442a94f3cd06",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 6.257323548197746e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 0.0,
+            "max_drawdown_rel": 1.1589115435726748e-14,
+            "advisory_ratio_rel": {
+              "sharpe": 0.0049912091455338835,
+              "sortino": 0.006381194164092784,
+              "volatility": 0.00036567995436717903
+            }
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.1746603062593124,
+              "final_equity": 117466.03062593123,
+              "round_trips": 4539,
+              "fills": 9079,
+              "total_fees": 0.0,
+              "max_drawdown": -0.1532780348294871,
+              "sharpe": 0.6060293940216315,
+              "sortino": 1.1883562254598439,
+              "volatility": 0.1608771511259405
+            },
+            "vectorbt": {
+              "total_return": 0.1746603062593186,
+              "final_equity": 117466.03062593186,
+              "round_trips": 4539,
+              "fills": null,
+              "total_fees": 0.0,
+              "max_drawdown": -0.15327803482948532,
+              "sharpe": 0.6090693867148674,
+              "sortino": 1.1959880574725121,
+              "volatility": 0.16093600219587953
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "paired_with": [
+        "sma_cross"
+      ],
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.023708252000005814,
+            0.02525819199999546,
+            0.023966639999997597,
+            0.024148926000009396,
+            0.02412485000002107,
+            0.023686016999988624,
+            0.0242810929999564
+          ],
+          "min_s": 0.023686016999988624,
+          "median_s": 0.02412485000002107,
+          "max_s": 0.02525819199999546,
+          "iqr_s": 0.0005728409999505857,
+          "iqr_over_median": 0.023744852297530778
+        },
+        "vectorbt": {
+          "samples_s": [
+            6.207134639000003,
+            6.151939014999982,
+            6.101681393999996,
+            6.34755346899999,
+            6.241398911000033,
+            6.298725846000025,
+            6.336396796000031
+          ],
+          "min_s": 6.101681393999996,
+          "median_s": 6.241398911000033,
+          "max_s": 6.34755346899999,
+          "iqr_s": 0.18445778100004873,
+          "iqr_over_median": 0.02955391629830849
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 260.96011394591704,
+          "min": 243.56212887292517,
+          "max": 265.92591933050835
+        }
+      },
+      "noisy": false,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.9957690102100915
+      }
+    },
+    {
+      "workload": "sma_cross",
+      "title": "SMA 30/150 crossover, long-only, no cost",
+      "bars": 10000000,
+      "data_digest": "73123cc435bd1913",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 1.367880031466484e-14,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 0.0
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.03788615047806765,
+              "final_equity": 103788.61504780677,
+              "round_trips": 46112,
+              "fills": 92224,
+              "total_fees": 0.0
+            },
+            "vectorbt": {
+              "total_return": 0.03788615047805419,
+              "final_equity": 103788.6150478054,
+              "round_trips": 46112,
+              "fills": null,
+              "total_fees": 0.0
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "paired_with": [
+        "sma_cross_metrics"
+      ],
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.2078878059999738,
+            0.22224952700003087,
+            0.21332269100003032,
+            0.21720881299995654,
+            0.20819727900004636,
+            0.20646153099994535,
+            0.20572728800004825
+          ],
+          "min_s": 0.20572728800004825,
+          "median_s": 0.20819727900004636,
+          "max_s": 0.22224952700003087,
+          "iqr_s": 0.010747282000011182,
+          "iqr_over_median": 0.05162066503284507
+        },
+        "vectorbt": {
+          "samples_s": [
+            20.242209511,
+            20.512500347999946,
+            20.70819059600001,
+            19.848900964999984,
+            19.89118169400001,
+            19.97189812900001,
+            20.023783093000134
+          ],
+          "min_s": 19.848900964999984,
+          "median_s": 20.023783093000134,
+          "max_s": 20.70819059600001,
+          "iqr_s": 0.6213186539999356,
+          "iqr_over_median": 0.031029034379479205
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 96.73423437417645,
+          "min": 91.38165570199013,
+          "max": 97.37083622404745
+        }
+      },
+      "noisy": false,
+      "cpu_over_wall": {
+        "manifoldbt": 1.1073188179883855,
+        "vectorbt": 0.9938479280941854
+      }
+    },
+    {
+      "workload": "sma_cross_metrics",
+      "title": "SMA 30/150 crossover, with a performance summary",
+      "bars": 10000000,
+      "data_digest": "73123cc435bd1913",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 1.367880031466484e-14,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 0.0,
+            "max_drawdown_rel": 5.4536763289837e-15,
+            "advisory_ratio_rel": {
+              "sharpe": 0.0029322134925119526,
+              "sortino": 0.0030751996753319386,
+              "volatility": 0.00027124700216687384
+            }
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.03788615047806765,
+              "final_equity": 103788.61504780677,
+              "round_trips": 46112,
+              "fills": 92224,
+              "total_fees": 0.0,
+              "max_drawdown": -0.6717919730204706,
+              "sharpe": 0.09022600140504972,
+              "sortino": 0.17523697483973677,
+              "volatility": 0.15574452123910787
+            },
+            "vectorbt": {
+              "total_return": 0.03788615047805419,
+              "final_equity": 103788.6150478054,
+              "round_trips": 46112,
+              "fills": null,
+              "total_fees": 0.0,
+              "max_drawdown": -0.6717919730204742,
+              "sharpe": 0.09049134133707379,
+              "sortino": 0.17577752583010015,
+              "volatility": 0.1557022874604037
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "paired_with": [
+        "sma_cross"
+      ],
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.22314868700004808,
+            0.22613863399999445,
+            0.22771833700005573,
+            0.21954735200006326,
+            0.22427549000008185,
+            0.2214554939999971,
+            0.22209792300009212
+          ],
+          "min_s": 0.21954735200006326,
+          "median_s": 0.22314868700004808,
+          "max_s": 0.22771833700005573,
+          "iqr_s": 0.0046831399999973655,
+          "iqr_over_median": 0.020986634799228535
+        },
+        "vectorbt": {
+          "samples_s": [
+            80.90095633099997,
+            80.805286647,
+            80.94382424900004,
+            79.30253869499995,
+            79.78121030399996,
+            78.79788368099992,
+            78.92296760300019
+          ],
+          "min_s": 78.79788368099992,
+          "median_s": 79.78121030399996,
+          "max_s": 80.94382424900004,
+          "iqr_s": 1.9779887279997865,
+          "iqr_over_median": 0.024792663842310964
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 355.81814773581976,
+          "min": 355.352119177483,
+          "max": 362.5428292615611
+        }
+      },
+      "noisy": false,
+      "cpu_over_wall": {
+        "manifoldbt": 1.1058680627791588,
+        "vectorbt": 0.9940036830420401
+      }
+    },
+    {
+      "workload": "ema_rsi_fees",
+      "title": "EMA 12/26 crossover + RSI(14) filter, 5 bps taker fee",
+      "bars": 100000,
+      "data_digest": "f6e413e413e61a53",
+      "engines": [
+        "manifoldbt",
+        "vectorbt",
+        "nautilus_trader"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 0.0,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 1.1368683772161604e-17
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.01566350876078959,
+              "final_equity": 98433.64912392104,
+              "round_trips": 3176,
+              "fills": 6352,
+              "total_fees": 1539.0168535292935
+            },
+            "vectorbt": {
+              "total_return": -0.015663508760789594,
+              "final_equity": 98433.64912392104,
+              "round_trips": 3176,
+              "fills": null,
+              "total_fees": 1539.0168535292923
+            }
+          },
+          "note": ""
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 3.71044734492898e-12,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 4.071057446708437e-13
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.01566350876078959,
+              "final_equity": 98433.64912392104,
+              "round_trips": 3176,
+              "fills": 6352,
+              "total_fees": 1539.0168535292935
+            },
+            "nautilus_trader": {
+              "total_return": -0.015663508764499956,
+              "final_equity": 98433.64912355,
+              "round_trips": 3176,
+              "fills": 6352,
+              "total_fees": 1539.016853570004
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "Two blockers, either one sufficient. Sizing: raptorbt has no fixed-quantity mode. `position_sizes` is a fraction of equity (measured: 0.5 buys exactly half the equity of the bar before the entry), `lot_size` rounds a computed size down to a multiple, and `alloted_capital` fixes the notional, not the quantity. Reproducing `units=5` would mean feeding a fraction derived from an equity curve that does not exist until the run is over. Indicator: `raptorbt.ema` seeds on a simple mean of the first `period` bars and emits from bar `period-1`, while manifoldbt seeds on the first observation and emits from bar 0 (measured: 11 leading NaN for span 12, and ema[11] equal to sma(12)[11] to the last bit). The two are the same recursion with a different warmup, so the signal differs early and the round-trip count with it. Its `sma` and `rsi` do match, which is why the other three workloads run."
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.006648994999977731,
+            0.006133047000048464,
+            0.0060125960001187195,
+            0.006290238000019599,
+            0.00618603499992787,
+            0.006179824999890116,
+            0.006050913999843033
+          ],
+          "min_s": 0.0060125960001187195,
+          "median_s": 0.006179824999890116,
+          "max_s": 0.006648994999977731,
+          "iqr_s": 0.0002393240001765662,
+          "iqr_over_median": 0.0387266630011079
+        },
+        "vectorbt": {
+          "samples_s": [
+            0.3501059699999587,
+            0.34430708099989715,
+            0.143663356000161,
+            0.13524739699983002,
+            0.34957873000007567,
+            0.33880571700001383,
+            0.3360561549998238
+          ],
+          "min_s": 0.13524739699983002,
+          "median_s": 0.33880571700001383,
+          "max_s": 0.3501059699999587,
+          "iqr_s": 0.20591537399991466,
+          "iqr_over_median": 0.6077682980771728
+        },
+        "nautilus_trader": {
+          "samples_s": [
+            25.008347307000122,
+            26.187408914999878,
+            27.32486902000005,
+            26.861133726999924,
+            26.916156658999853,
+            27.315681150000046,
+            25.67549796200001
+          ],
+          "min_s": 25.008347307000122,
+          "median_s": 26.861133726999924,
+          "max_s": 27.32486902000005,
+          "iqr_s": 1.6401831880000373,
+          "iqr_over_median": 0.06106157709759582
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 54.82448402762832,
+          "min": 21.501157348801208,
+          "max": 56.510952492857186
+        },
+        "nautilus_trader": {
+          "median_of_ratios": 4270.288934523023,
+          "min": 3761.222155691782,
+          "max": 4544.604197498138
+        }
+      },
+      "noisy": true,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.9961134526292463,
+        "nautilus_trader": 1.0000048856625985
+      }
+    },
+    {
+      "workload": "ema_rsi_fees",
+      "title": "EMA 12/26 crossover + RSI(14) filter, 5 bps taker fee",
+      "bars": 1000000,
+      "data_digest": "ac3e442a94f3cd06",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 6.548361852765083e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 1.0913936421275139e-16
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.14995537166228978,
+              "final_equity": 85004.46283377102,
+              "round_trips": 31383,
+              "fills": 62767,
+              "total_fees": 14870.28066032091
+            },
+            "vectorbt": {
+              "total_return": -0.14995537166229642,
+              "final_equity": 85004.46283377036,
+              "round_trips": 31383,
+              "fills": null,
+              "total_fees": 14870.2806603209
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "Two blockers, either one sufficient. Sizing: raptorbt has no fixed-quantity mode. `position_sizes` is a fraction of equity (measured: 0.5 buys exactly half the equity of the bar before the entry), `lot_size` rounds a computed size down to a multiple, and `alloted_capital` fixes the notional, not the quantity. Reproducing `units=5` would mean feeding a fraction derived from an equity curve that does not exist until the run is over. Indicator: `raptorbt.ema` seeds on a simple mean of the first `period` bars and emits from bar `period-1`, while manifoldbt seeds on the first observation and emits from bar 0 (measured: 11 leading NaN for span 12, and ema[11] equal to sma(12)[11] to the last bit). The two are the same recursion with a different warmup, so the signal differs early and the round-trip count with it. Its `sma` and `rsi` do match, which is why the other three workloads run.",
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.03612834399996245,
+            0.0359343570000874,
+            0.03572417600003064,
+            0.035506412999893655,
+            0.03595787200015366,
+            0.03631378499994753,
+            0.03656430600017302
+          ],
+          "min_s": 0.035506412999893655,
+          "median_s": 0.03595787200015366,
+          "max_s": 0.03656430600017302,
+          "iqr_s": 0.0005896089999168908,
+          "iqr_over_median": 0.01639721616213471
+        },
+        "vectorbt": {
+          "samples_s": [
+            1.6287847990001865,
+            1.8078931289999218,
+            1.6105327789998682,
+            1.8023521300001448,
+            1.630687215999842,
+            1.813246319999962,
+            1.655881779999845
+          ],
+          "min_s": 1.6105327789998682,
+          "median_s": 1.655881779999845,
+          "max_s": 1.813246319999962,
+          "iqr_s": 0.17910832999973536,
+          "iqr_over_median": 0.10816492588000583
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 45.34993661451583,
+          "min": 45.08243322388981,
+          "max": 50.76131261148635
+        }
+      },
+      "noisy": false,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.9958677219544256
+      }
+    },
+    {
+      "workload": "sma_cross_costs",
+      "title": "SMA 30/150 with a 5 bps fee and 2 bps of slippage",
+      "bars": 100000,
+      "data_digest": "f6e413e413e61a53",
+      "engines": [
+        "manifoldbt",
+        "vectorbt",
+        "nautilus_trader"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 2.037268131971359e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 8.526512829121202e-19
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.0027521446989833276,
+              "final_equity": 99724.78553010167,
+              "round_trips": 451,
+              "fills": 902,
+              "total_fees": 218.4336288899406
+            },
+            "vectorbt": {
+              "total_return": -0.0027521446989813188,
+              "final_equity": 99724.78553010187,
+              "round_trips": 451,
+              "fills": null,
+              "total_fees": 218.43362888994068
+            }
+          },
+          "note": ""
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 1.658918336033821e-14,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 4.0059433104033813e-13
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.0027521446989833276,
+              "final_equity": 99724.78553010167,
+              "round_trips": 451,
+              "fills": 902,
+              "total_fees": 218.4336288899406
+            },
+            "nautilus_trader": {
+              "total_return": -0.00275214469899987,
+              "final_equity": 99724.78553010001,
+              "round_trips": 451,
+              "fills": 902,
+              "total_fees": 218.43362893000003
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "Same blocker as the other fixed-quantity workload: raptorbt has no units sizing, and a cost model on top of a fraction of equity compares policy rather than arithmetic. See `ema_rsi_fees` for the measurements behind that."
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.004984956000043894,
+            0.004351619000090068,
+            0.0044472110000697285,
+            0.004454851999980747,
+            0.0045230529999571445,
+            0.004482311999936428,
+            0.00469814200005203
+          ],
+          "min_s": 0.004351619000090068,
+          "median_s": 0.004482311999936428,
+          "max_s": 0.004984956000043894,
+          "iqr_s": 0.00025093099998230173,
+          "iqr_over_median": 0.055982492960298315
+        },
+        "vectorbt": {
+          "samples_s": [
+            0.1361625440001717,
+            0.33490115800009335,
+            0.13561109099987334,
+            0.3367707560000781,
+            0.12948585399999502,
+            0.13318636500002867,
+            0.1368079819999366
+          ],
+          "min_s": 0.12948585399999502,
+          "median_s": 0.1361625440001717,
+          "max_s": 0.3367707560000781,
+          "iqr_s": 0.20171479300006467,
+          "iqr_over_median": 1.4814264413259663
+        },
+        "nautilus_trader": {
+          "samples_s": [
+            4.882613658000082,
+            4.836912046999942,
+            4.750585834999811,
+            4.712513802999865,
+            4.7468916169998465,
+            4.933130590000019,
+            4.727008072999979
+          ],
+          "min_s": 4.712513802999865,
+          "median_s": 4.750585834999811,
+          "max_s": 4.933130590000019,
+          "iqr_s": 0.15560558500010302,
+          "iqr_over_median": 0.032755030727722706
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 29.713764905682076,
+          "min": 27.314693248841664,
+          "max": 76.96012863101336
+        },
+        "nautilus_trader": {
+          "median_of_ratios": 1057.8384653452533,
+          "min": 979.4697602059254,
+          "max": 1111.5201139851235
+        }
+      },
+      "noisy": true,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.9978213613072162,
+        "nautilus_trader": 0.9997125417685802
+      }
+    },
+    {
+      "workload": "sma_cross_costs",
+      "title": "SMA 30/150 with a 5 bps fee and 2 bps of slippage",
+      "bars": 1000000,
+      "data_digest": "ac3e442a94f3cd06",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 5.820766091346741e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 3.1832314562052486e-17
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.029348513206911897,
+              "final_equity": 97065.14867930881,
+              "round_trips": 4539,
+              "fills": 9079,
+              "total_fees": 2150.1249884272365
+            },
+            "vectorbt": {
+              "total_return": -0.029348513206906096,
+              "final_equity": 97065.1486793094,
+              "round_trips": 4539,
+              "fills": null,
+              "total_fees": 2150.1249884272397
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "Same blocker as the other fixed-quantity workload: raptorbt has no units sizing, and a cost model on top of a fraction of equity compares policy rather than arithmetic. See `ema_rsi_fees` for the measurements behind that.",
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.028047365999782414,
+            0.024515508999911617,
+            0.024604891000080897,
+            0.024079689000018334,
+            0.024111926999921707,
+            0.024243491999868638,
+            0.024357731000009153
+          ],
+          "min_s": 0.024079689000018334,
+          "median_s": 0.024357731000009153,
+          "max_s": 0.028047365999782414,
+          "iqr_s": 0.0004929640001591906,
+          "iqr_over_median": 0.020238502517291344
+        },
+        "vectorbt": {
+          "samples_s": [
+            1.6189239580000958,
+            1.8050720559999718,
+            1.610259582000026,
+            1.788720536000028,
+            1.6200779769999372,
+            1.7997056640001574,
+            1.5982183090000035
+          ],
+          "min_s": 1.5982183090000035,
+          "median_s": 1.6200779769999372,
+          "max_s": 1.8050720559999718,
+          "iqr_s": 0.18944608200013136,
+          "iqr_over_median": 0.1169363973152378
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 67.1899005419682,
+          "min": 57.72106935149115,
+          "max": 74.28337367640695
+        }
+      },
+      "noisy": false,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.9982283488868058
+      }
+    },
+    {
+      "workload": "sma_cross_costs",
+      "title": "SMA 30/150 with a 5 bps fee and 2 bps of slippage",
+      "bars": 10000000,
+      "data_digest": "73123cc435bd1913",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 7.275957614183426e-16,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 4.729372449219226e-16
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.24245832953095314,
+              "final_equity": 75754.16704690468,
+              "round_trips": 46112,
+              "fills": 92224,
+              "total_fees": 17373.010435196742
+            },
+            "vectorbt": {
+              "total_return": -0.2424583295309525,
+              "final_equity": 75754.16704690475,
+              "round_trips": 46112,
+              "fills": null,
+              "total_fees": 17373.01043519679
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "Same blocker as the other fixed-quantity workload: raptorbt has no units sizing, and a cost model on top of a fraction of equity compares policy rather than arithmetic. See `ema_rsi_fees` for the measurements behind that.",
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.21413431799987848,
+            0.32103971300011835,
+            0.2943703319999713,
+            0.29193596200002503,
+            0.2140028409999104,
+            0.2912689519998821,
+            0.20819426200000635
+          ],
+          "min_s": 0.20819426200000635,
+          "median_s": 0.2912689519998821,
+          "max_s": 0.32103971300011835,
+          "iqr_s": 0.08036749100006091,
+          "iqr_over_median": 0.2759219286788021
+        },
+        "vectorbt": {
+          "samples_s": [
+            19.928567450999935,
+            20.71117758299988,
+            20.622114061000048,
+            20.598521724999955,
+            20.279378640000004,
+            20.746151096999938,
+            20.61688921399991
+          ],
+          "min_s": 19.928567450999935,
+          "median_s": 20.61688921399991,
+          "max_s": 20.746151096999938,
+          "iqr_s": 0.4317989429998761,
+          "iqr_over_median": 0.020943942537493133
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 71.22678525999686,
+          "min": 64.51282113808844,
+          "max": 99.0271730639689
+        }
+      },
+      "noisy": true,
+      "cpu_over_wall": {
+        "manifoldbt": 1.0953998557712576,
+        "vectorbt": 0.9943360006055895
+      }
+    },
+    {
+      "workload": "multi_asset",
+      "title": "Five assets in one book, SMA 30/150, 5 bps fee",
+      "bars": 100000,
+      "data_digest": "f6e413e413e61a53",
+      "engines": [
+        "manifoldbt",
+        "vectorbt",
+        "nautilus_trader"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 2.473825588822365e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 1.1368683772161604e-18
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.004781171860802846,
+              "final_equity": 99521.88281391971,
+              "round_trips": 2353,
+              "fills": 4706,
+              "total_fees": 463.6046247237474
+            },
+            "vectorbt": {
+              "total_return": -0.0047811718608004065,
+              "final_equity": 99521.88281391996,
+              "round_trips": 2353,
+              "fills": null,
+              "total_fees": 463.6046247237473
+            }
+          },
+          "note": ""
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 2.1028972696512937e-12,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 2.6374698336439905e-12
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.004781171860802846,
+              "final_equity": 99521.88281391971,
+              "round_trips": 2353,
+              "fills": 4706,
+              "total_fees": 463.6046247237474
+            },
+            "nautilus_trader": {
+              "total_return": -0.004781171858699973,
+              "final_equity": 99521.88281413,
+              "round_trips": 2353,
+              "fills": 4706,
+              "total_fees": 463.6046244600004
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "No multi-instrument portfolio on the entry point this harness drives: `run_single_backtest` is one instrument, and `run_multi_backtest` broadcasts over strategies rather than over assets. 0.9.0 does add `run_portfolio_backtest`, but its allocation model is a different one and would need its own parity work before any timing from it could be published. The units blocker applies here too."
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.015544857000122647,
+            0.018912363000026744,
+            0.018092173000013645,
+            0.0170596509999541,
+            0.018858360999956858,
+            0.017669458000000304,
+            0.019250076999924204
+          ],
+          "min_s": 0.015544857000122647,
+          "median_s": 0.018092173000013645,
+          "max_s": 0.019250076999924204,
+          "iqr_s": 0.0018527120000726427,
+          "iqr_over_median": 0.10240406169404004
+        },
+        "vectorbt": {
+          "samples_s": [
+            0.4936309129998335,
+            0.4998741660001542,
+            0.49047579299985955,
+            0.48871542400002,
+            0.4975939710000148,
+            0.5257943189999423,
+            0.5114991310001642
+          ],
+          "min_s": 0.48871542400002,
+          "median_s": 0.4975939710000148,
+          "max_s": 0.5257943189999423,
+          "iqr_s": 0.021023338000304648,
+          "iqr_over_median": 0.042249985380759414
+        },
+        "nautilus_trader": {
+          "samples_s": [
+            47.733549610999944,
+            49.16052473799982,
+            49.48197684399997,
+            49.14846904500018,
+            51.24702328800004,
+            51.813696929000116,
+            52.170991878999985
+          ],
+          "min_s": 47.733549610999944,
+          "median_s": 49.48197684399997,
+          "max_s": 52.170991878999985,
+          "iqr_s": 2.6652278839999326,
+          "iqr_over_median": 0.05386259915206095
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 27.109833241119773,
+          "min": 26.38585458201554,
+          "max": 31.75525596639061
+        },
+        "nautilus_trader": {
+          "median_of_ratios": 2734.9935711958233,
+          "min": 2599.3856366827513,
+          "max": 3070.697248010923
+        }
+      },
+      "noisy": false,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 1.0035398393883976,
+        "nautilus_trader": 0.999925212065869
+      }
+    },
+    {
+      "workload": "multi_asset",
+      "title": "Five assets in one book, SMA 30/150, 5 bps fee",
+      "bars": 1000000,
+      "data_digest": "ac3e442a94f3cd06",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 7.8580342233181e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 4.456524038687348e-16
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.04398719435120224,
+              "final_equity": 95601.28056487978,
+              "round_trips": 22915,
+              "fills": 45832,
+              "total_fees": 4462.300363471209
+            },
+            "vectorbt": {
+              "total_return": -0.043987194351210075,
+              "final_equity": 95601.280564879,
+              "round_trips": 22915,
+              "fills": null,
+              "total_fees": 4462.300363471253
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "No multi-instrument portfolio on the entry point this harness drives: `run_single_backtest` is one instrument, and `run_multi_backtest` broadcasts over strategies rather than over assets. 0.9.0 does add `run_portfolio_backtest`, but its allocation model is a different one and would need its own parity work before any timing from it could be published. The units blocker applies here too.",
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.13000366500000382,
+            0.1360471170000892,
+            0.1339790270001231,
+            0.12894499499998346,
+            0.13309700700006033,
+            0.13369384999987233,
+            0.1338580730000558
+          ],
+          "min_s": 0.12894499499998346,
+          "median_s": 0.13369384999987233,
+          "max_s": 0.1360471170000892,
+          "iqr_s": 0.003975362000119276,
+          "iqr_over_median": 0.029734815775916933
+        },
+        "vectorbt": {
+          "samples_s": [
+            2.3765365869999187,
+            2.6888550989999658,
+            2.403803960999994,
+            2.6629069059999892,
+            2.787311936999913,
+            2.3801229939999757,
+            2.770355851000204
+          ],
+          "min_s": 2.3765365869999187,
+          "median_s": 2.6629069059999892,
+          "max_s": 2.787311936999913,
+          "iqr_s": 0.39023285700022825,
+          "iqr_over_median": 0.1465439351713596
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 19.764146115629945,
+          "min": 17.802785947163976,
+          "max": 20.94195804867836
+        }
+      },
+      "noisy": false,
+      "cpu_over_wall": {
+        "manifoldbt": 1.58128492876878,
+        "vectorbt": 0.9933650225390016
+      }
+    },
+    {
+      "workload": "bracket_sl_tp",
+      "title": "SMA 10/50 entry with a 15 bps stop / 30 bps target bracket",
+      "bars": 100000,
+      "data_digest": "f6e413e413e61a53",
+      "engines": [
+        "manifoldbt",
+        "vectorbt",
+        "nautilus_trader"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "documented",
+          "expected": "documented",
+          "publishable": false,
+          "diffs": {
+            "final_equity_vs_capital": 0.01064905871993862,
+            "round_trips_delta": 95,
+            "total_fees_vs_capital": 0.0
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.05655656604998993,
+              "final_equity": 94344.34339500101,
+              "round_trips": 2303,
+              "fills": 4606,
+              "total_fees": 0.0
+            },
+            "vectorbt": {
+              "total_return": -0.06720562476992854,
+              "final_equity": 93279.43752300715,
+              "round_trips": 2208,
+              "fills": null,
+              "total_fees": 0.0
+            }
+          },
+          "note": "Re-entry on the exit bar. When a bracket fires intrabar and the entry condition still holds at that bar's close, manifoldbt books two orders on that bar (the stop or target exit, then a fresh entry at the close); vectorbt processes one order per bar and re-enters on the next bar instead. Neither is wrong, and on controlled bars the bracket fills themselves match exactly (see the cross-engine parity suite shipped with the library). The harness counts the affected round-trips so the size of the divergence is measured, not asserted."
+        },
+        "nautilus_trader": {
+          "status": "documented",
+          "expected": "documented",
+          "publishable": false,
+          "diffs": {
+            "final_equity_vs_capital": 1.0002018289960689e-05,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 0.0
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.05655656604998993,
+              "final_equity": 94344.34339500101,
+              "round_trips": 2303,
+              "fills": 4606,
+              "total_fees": 0.0
+            },
+            "nautilus_trader": {
+              "total_return": -0.0565465640317,
+              "final_equity": 94345.34359683,
+              "round_trips": 2303,
+              "fills": 4986,
+              "total_fees": 0.0
+            }
+          },
+          "note": "Re-entry sizing. Entries, exits and fill prices are the same trades as the reference's, round-trip for round-trip: the stop and the target are native contingent orders, they fill at their own levels, and because the simulated exchange runs before the strategy sees the bar, a position stopped out intrabar is re-entered at that bar's close just as the reference does. What differs is the quantity of that re-entry. The reference sizes it from the equity at the close, counting the position it has just closed at the close price, so it buys back the quantity it held; Nautilus sizes it from the cash balance after the stop or target has been booked at its own price. Neither is wrong, the two quantities differ by the gap between the exit price and the close, and that gap is carried into every later trade. The harness measures it (re-entries on the exit bar, and how far each one's quantity sits from the position closed on that bar) instead of asserting it."
+        }
+      },
+      "status": "documented",
+      "divergence_scale": {
+        "nautilus_trader": {
+          "round_trips": 2303,
+          "final_equity": 94345.34359683,
+          "reentries_on_exit_bar": 922,
+          "reentry_quantity_gap_median": 0.0002688238851963217,
+          "reentry_quantity_gap_max": 0.001083501638118605
+        },
+        "manifoldbt": {
+          "reentries_on_exit_bar": 922,
+          "round_trips": 2303,
+          "share_of_round_trips": 0.4003473729917499,
+          "sl_exits": 630,
+          "tp_exits": 387
+        }
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.004503231999933632,
+            0.006988548000208539,
+            0.006211959000211209,
+            0.007086253000124998,
+            0.006926445999852149,
+            0.0072450470001967915,
+            0.007090438999966864
+          ],
+          "min_s": 0.004503231999933632,
+          "median_s": 0.006988548000208539,
+          "max_s": 0.0072450470001967915,
+          "iqr_s": 0.0008784799997556547,
+          "iqr_over_median": 0.12570279258716416
+        },
+        "vectorbt": {
+          "samples_s": [
+            0.13525960800006942,
+            0.13980108799978552,
+            0.1406156020002527,
+            0.6363687809998737,
+            0.6393158189998758,
+            0.6732327809995695,
+            0.6439808909999556
+          ],
+          "min_s": 0.13525960800006942,
+          "median_s": 0.6363687809998737,
+          "max_s": 0.6732327809995695,
+          "iqr_s": 0.5041798030001701,
+          "iqr_over_median": 0.7922761424719704
+        },
+        "nautilus_trader": {
+          "samples_s": [
+            20.369006122999963,
+            20.652684840999882,
+            21.059868080000342,
+            20.807987678000245,
+            21.36037024899997,
+            22.014050406000024,
+            21.88153391500009
+          ],
+          "min_s": 20.369006122999963,
+          "median_s": 21.059868080000342,
+          "max_s": 22.014050406000024,
+          "iqr_s": 1.228849074000209,
+          "iqr_over_median": 0.0583502740535775
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 89.80328263592176,
+          "min": 20.004311052254895,
+          "max": 92.92317647922546
+        },
+        "nautilus_trader": {
+          "median_of_ratios": 3083.886057792976,
+          "min": 2936.387915818586,
+          "max": 4523.19714447316
+        }
+      },
+      "noisy": true,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 1.003797622340745,
+        "nautilus_trader": 0.9998278632035533
+      }
+    },
+    {
+      "workload": "bracket_sl_tp",
+      "title": "SMA 10/50 entry with a 15 bps stop / 30 bps target bracket",
+      "bars": 1000000,
+      "data_digest": "ac3e442a94f3cd06",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "documented",
+          "expected": "documented",
+          "publishable": false,
+          "diffs": {
+            "final_equity_vs_capital": 0.015438029510029082,
+            "round_trips_delta": 1089,
+            "total_fees_vs_capital": 0.0
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.45544427104596663,
+              "final_equity": 54455.57289540334,
+              "round_trips": 23072,
+              "fills": 46145,
+              "total_fees": 0.0
+            },
+            "vectorbt": {
+              "total_return": -0.47088230055599567,
+              "final_equity": 52911.76994440043,
+              "round_trips": 21983,
+              "fills": null,
+              "total_fees": 0.0
+            }
+          },
+          "note": "Re-entry on the exit bar. When a bracket fires intrabar and the entry condition still holds at that bar's close, manifoldbt books two orders on that bar (the stop or target exit, then a fresh entry at the close); vectorbt processes one order per bar and re-enters on the next bar instead. Neither is wrong, and on controlled bars the bracket fills themselves match exactly (see the cross-engine parity suite shipped with the library). The harness counts the affected round-trips so the size of the divergence is measured, not asserted."
+        }
+      },
+      "status": "documented",
+      "unsupported": {
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.0556324549997953,
+            0.05117019599993,
+            0.051515136000034545,
+            0.05307358200025192,
+            0.05369518199995582,
+            0.052501966999898286,
+            0.05161009699986607
+          ],
+          "min_s": 0.05117019599993,
+          "median_s": 0.052501966999898286,
+          "max_s": 0.0556324549997953,
+          "iqr_s": 0.0021800459999212762,
+          "iqr_over_median": 0.04152312997959676
+        },
+        "vectorbt": {
+          "samples_s": [
+            2.0424800229998255,
+            2.5159262239999407,
+            2.0146071149997624,
+            2.5276747709999654,
+            2.0825262650000695,
+            2.5076583589998336,
+            1.993671059999997
+          ],
+          "min_s": 1.993671059999997,
+          "median_s": 2.0825262650000695,
+          "max_s": 2.5276747709999654,
+          "iqr_s": 0.5013191090001783,
+          "iqr_over_median": 0.24072642800505642
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 39.107091069281296,
+          "min": 36.71382150953685,
+          "max": 49.16780510286461
+        }
+      },
+      "noisy": true,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.9926970259169852
+      }
+    },
+    {
+      "workload": "bracket_sl_tp",
+      "title": "SMA 10/50 entry with a 15 bps stop / 30 bps target bracket",
+      "bars": 10000000,
+      "data_digest": "73123cc435bd1913",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "documented",
+          "expected": "documented",
+          "publishable": false,
+          "diffs": {
+            "final_equity_vs_capital": 0.0006234938733532539,
+            "round_trips_delta": 10162,
+            "total_fees_vs_capital": 0.0
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.9959058574146856,
+              "final_equity": 409.41425853143755,
+              "round_trips": 230980,
+              "fills": 461960,
+              "total_fees": 0.0
+            },
+            "vectorbt": {
+              "total_return": -0.9965293512880389,
+              "final_equity": 347.06487119611216,
+              "round_trips": 220818,
+              "fills": null,
+              "total_fees": 0.0
+            }
+          },
+          "note": "Re-entry on the exit bar. When a bracket fires intrabar and the entry condition still holds at that bar's close, manifoldbt books two orders on that bar (the stop or target exit, then a fresh entry at the close); vectorbt processes one order per bar and re-enters on the next bar instead. Neither is wrong, and on controlled bars the bracket fills themselves match exactly (see the cross-engine parity suite shipped with the library). The harness counts the affected round-trips so the size of the divergence is measured, not asserted."
+        }
+      },
+      "status": "documented",
+      "unsupported": {
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.48116346999995585,
+            0.491402411999843,
+            0.5026050369997392,
+            0.48724466400017263,
+            0.4975153210002645,
+            0.47125299800018183,
+            0.4646716520001064
+          ],
+          "min_s": 0.4646716520001064,
+          "median_s": 0.48724466400017263,
+          "max_s": 0.5026050369997392,
+          "iqr_s": 0.026262323000082688,
+          "iqr_over_median": 0.053899662614003266
+        },
+        "vectorbt": {
+          "samples_s": [
+            25.334297332999995,
+            25.4114820890004,
+            24.946332053000333,
+            25.321780301999752,
+            23.996146914999827,
+            25.31573861800007,
+            23.761241501000313
+          ],
+          "min_s": 23.761241501000313,
+          "median_s": 25.31573861800007,
+          "max_s": 25.4114820890004,
+          "iqr_s": 1.3381504180001684,
+          "iqr_over_median": 0.052858438704557996
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 51.712163938276554,
+          "min": 48.23197578469562,
+          "max": 53.720058493909676
+        }
+      },
+      "noisy": false,
+      "cpu_over_wall": {
+        "manifoldbt": 1.0453919324742431,
+        "vectorbt": 0.993066577742304
+      }
+    },
+    {
+      "workload": "pairs_zscore",
+      "title": "Pairs: rolling hedge ratio, z-score bands with hysteresis, 5 bps fee",
+      "bars": 100000,
+      "data_digest": "419bf05843b1d632",
+      "engines": [
+        "manifoldbt",
+        "vectorbt",
+        "nautilus_trader"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 3.346940502524376e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 5.684341886080802e-18
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.0035528665272144266,
+              "final_equity": 100355.28665272144,
+              "round_trips": 1514,
+              "fills": 3026,
+              "total_fees": 655.779041093232
+            },
+            "vectorbt": {
+              "total_return": 0.0035528665272178267,
+              "final_equity": 100355.28665272177,
+              "round_trips": 1514,
+              "fills": null,
+              "total_fees": 655.7790410932325
+            }
+          },
+          "note": ""
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 5.685578798875213e-12,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 2.632322093631956e-12
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.0035528665272144266,
+              "final_equity": 100355.28665272144,
+              "round_trips": 1514,
+              "fills": 3026,
+              "total_fees": 655.779041093232
+            },
+            "nautilus_trader": {
+              "total_return": 0.0035528665328998787,
+              "final_equity": 100355.28665329,
+              "round_trips": 1514,
+              "fills": 3026,
+              "total_fees": 655.7790408299998
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "Two instruments in one book, sized in fixed units. Both blockers are the ones measured on `multi_asset` and `ema_rsi_fees`: `run_single_backtest` is one instrument, and raptorbt has no fixed-quantity sizing."
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.023375279999982013,
+            0.0223187369997504,
+            0.030654600000161736,
+            0.022200895999958448,
+            0.022731482999915897,
+            0.02246701599960943,
+            0.0236650209999425
+          ],
+          "min_s": 0.022200895999958448,
+          "median_s": 0.022731482999915897,
+          "max_s": 0.030654600000161736,
+          "iqr_s": 0.0013462840001920995,
+          "iqr_over_median": 0.05922552436183246
+        },
+        "vectorbt": {
+          "samples_s": [
+            0.16648868299989772,
+            0.16986285099983434,
+            0.6921546319999834,
+            0.182582598999943,
+            0.17033415700007026,
+            0.16609226799982935,
+            0.1816514410002128
+          ],
+          "min_s": 0.16609226799982935,
+          "median_s": 0.17033415700007026,
+          "max_s": 0.6921546319999834,
+          "iqr_s": 0.016093916000045283,
+          "iqr_over_median": 0.0944843728556372
+        },
+        "nautilus_trader": {
+          "samples_s": [
+            31.43890889100021,
+            32.270350162999875,
+            31.0848781159998,
+            32.055322326999885,
+            31.933302642999934,
+            31.10940018700012,
+            32.23612370799992
+          ],
+          "min_s": 31.0848781159998,
+          "median_s": 31.933302642999934,
+          "max_s": 32.270350162999875,
+          "iqr_s": 1.1267235209998034,
+          "iqr_over_median": 0.035283651478084474
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 7.610773450206165,
+          "min": 7.122425185924012,
+          "max": 22.579144141379484
+        },
+        "nautilus_trader": {
+          "median_of_ratios": 1384.6698728278348,
+          "min": 1014.0363311162369,
+          "max": 1445.886035726877
+        }
+      },
+      "noisy": false,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.9889156830486298,
+        "nautilus_trader": 0.9999176780439516
+      }
+    },
+    {
+      "workload": "pairs_zscore",
+      "title": "Pairs: rolling hedge ratio, z-score bands with hysteresis, 5 bps fee",
+      "bars": 1000000,
+      "data_digest": "dc12adb4e4c59dbf",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 1.3096723705530167e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 2.364686224609613e-16
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.026257308120295697,
+              "final_equity": 102625.73081202956,
+              "round_trips": 15392,
+              "fills": 30778,
+              "total_fees": 6071.718303053856
+            },
+            "vectorbt": {
+              "total_return": 0.026257308120294316,
+              "final_equity": 102625.73081202943,
+              "round_trips": 15392,
+              "fills": null,
+              "total_fees": 6071.718303053833
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "Two instruments in one book, sized in fixed units. Both blockers are the ones measured on `multi_asset` and `ema_rsi_fees`: `run_single_backtest` is one instrument, and raptorbt has no fixed-quantity sizing.",
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.19419221399994058,
+            0.19078521700021156,
+            0.19296098600034384,
+            0.19026343500036091,
+            0.19053136200000154,
+            0.19015834999981962,
+            0.1903868379999949
+          ],
+          "min_s": 0.19015834999981962,
+          "median_s": 0.19053136200000154,
+          "max_s": 0.19419221399994058,
+          "iqr_s": 0.002697550999982923,
+          "iqr_over_median": 0.01415804186600472
+        },
+        "vectorbt": {
+          "samples_s": [
+            2.2052691360004246,
+            2.6867397769997297,
+            2.180821412000114,
+            2.6234638579999228,
+            2.1439669119999962,
+            2.5801876069999707,
+            2.1329238039998017
+          ],
+          "min_s": 2.1329238039998017,
+          "median_s": 2.2052691360004246,
+          "max_s": 2.6867397769997297,
+          "iqr_s": 0.47949694599992654,
+          "iqr_over_median": 0.21743239324954403
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 11.356115111809268,
+          "min": 11.203105353322055,
+          "max": 14.082536473445689
+        }
+      },
+      "noisy": true,
+      "cpu_over_wall": {
+        "manifoldbt": 1.0901392853188883,
+        "vectorbt": 0.9925469866666172
+      }
+    },
+    {
+      "workload": "xs_reversal",
+      "title": "Cross-sectional reversal: ten assets, long 3 / short 3, hourly, 5 bps fee",
+      "bars": 100000,
+      "data_digest": "6b10ab5010d7c387",
+      "engines": [
+        "manifoldbt",
+        "vectorbt",
+        "nautilus_trader"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 2.1827872842550276e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 1.1368683772161604e-17
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.005975733218171575,
+              "final_equity": 100597.57332181715,
+              "round_trips": 5691,
+              "fills": 9552,
+              "total_fees": 1100.7890065264808
+            },
+            "vectorbt": {
+              "total_return": 0.005975733218169447,
+              "final_equity": 100597.57332181693,
+              "round_trips": 5691,
+              "fills": null,
+              "total_fees": 1100.789006526482
+            }
+          },
+          "note": ""
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 1.128646545112133e-12,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 1.5647992768208496e-12
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.005975733218171575,
+              "final_equity": 100597.57332181715,
+              "round_trips": 5691,
+              "fills": 9552,
+              "total_fees": 1100.7890065264808
+            },
+            "nautilus_trader": {
+              "total_return": 0.005975733219300228,
+              "final_equity": 100597.57332193002,
+              "round_trips": 5691,
+              "fills": 9552,
+              "total_fees": 1100.7890063700008
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "Ten instruments in one book, sized in fixed units. Both blockers are the ones measured on `multi_asset` and `ema_rsi_fees`: `run_single_backtest` is one instrument, and raptorbt has no fixed-quantity sizing."
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.06813903400006893,
+            0.06501933099980306,
+            0.06455943399987518,
+            0.06458441900031175,
+            0.06633788099998128,
+            0.07052840300002572,
+            0.06568390799975532
+          ],
+          "min_s": 0.06455943399987518,
+          "median_s": 0.06568390799975532,
+          "max_s": 0.07052840300002572,
+          "iqr_s": 0.0035546149997571774,
+          "iqr_over_median": 0.05411698402248567
+        },
+        "vectorbt": {
+          "samples_s": [
+            0.3085839949999354,
+            0.9353190279998671,
+            0.9295099299997673,
+            0.9385560769997028,
+            0.2913784070001384,
+            0.9584333789998709,
+            0.9560193419997631
+          ],
+          "min_s": 0.2913784070001384,
+          "median_s": 0.9353190279998671,
+          "max_s": 0.9584333789998709,
+          "iqr_s": 0.6474353469998277,
+          "iqr_over_median": 0.6922080355665765
+        },
+        "nautilus_trader": {
+          "samples_s": [
+            164.93003839999983,
+            160.86238244200013,
+            158.12564207800006,
+            165.21526543900018,
+            164.4961454710001,
+            164.3098505349999,
+            168.7108639019998
+          ],
+          "min_s": 158.12564207800006,
+          "median_s": 164.4961454710001,
+          "max_s": 168.7108639019998,
+          "iqr_s": 4.3528829970000515,
+          "iqr_over_median": 0.026461914864548877
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 14.385245335770989,
+          "min": 4.392338172517459,
+          "max": 14.554848685363307
+        },
+        "nautilus_trader": {
+          "median_of_ratios": 2474.0700952842376,
+          "min": 2329.6975905570976,
+          "max": 2568.5265849685475
+        }
+      },
+      "noisy": true,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.9985331983589282,
+        "nautilus_trader": 0.9999039042001417
+      }
+    },
+    {
+      "workload": "xs_reversal",
+      "title": "Cross-sectional reversal: ten assets, long 3 / short 3, hourly, 5 bps fee",
+      "bars": 1000000,
+      "data_digest": "a1bc7f2cfe3410d9",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 5.384208634495735e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 2.546585164964199e-16
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.0688171426071833,
+              "final_equity": 106881.71426071833,
+              "round_trips": 57002,
+              "fills": 95838,
+              "total_fees": 12440.761616877602
+            },
+            "vectorbt": {
+              "total_return": 0.06881714260717797,
+              "final_equity": 106881.7142607178,
+              "round_trips": 57002,
+              "fills": null,
+              "total_fees": 12440.761616877628
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "Ten instruments in one book, sized in fixed units. Both blockers are the ones measured on `multi_asset` and `ema_rsi_fees`: `run_single_backtest` is one instrument, and raptorbt has no fixed-quantity sizing.",
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.5959156499998244,
+            0.5998794719998841,
+            0.6197847000003094,
+            0.617928873999972,
+            0.6363673930000004,
+            0.6471075720000954,
+            0.617200344000139
+          ],
+          "min_s": 0.5959156499998244,
+          "median_s": 0.617928873999972,
+          "max_s": 0.6471075720000954,
+          "iqr_s": 0.03648792100011633,
+          "iqr_over_median": 0.05904873932160352
+        },
+        "vectorbt": {
+          "samples_s": [
+            3.7472521070003495,
+            4.489683097000125,
+            3.9233342970001104,
+            4.561513372999798,
+            3.9208032569999887,
+            4.5696658460001345,
+            3.824857476000034
+          ],
+          "min_s": 3.7472521070003495,
+          "median_s": 3.9233342970001104,
+          "max_s": 4.5696658460001345,
+          "iqr_s": 0.7366558969997641,
+          "iqr_over_median": 0.18776271437359582
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 6.330156741523552,
+          "min": 6.161225889523202,
+          "max": 7.484308609581813
+        }
+      },
+      "noisy": true,
+      "cpu_over_wall": {
+        "manifoldbt": 1.2828250931631977,
+        "vectorbt": 0.9959669038961702
+      }
+    },
+    {
+      "workload": "kalman_trend",
+      "title": "Kalman-filtered level, long above / short below a 15 bps band, 5 bps fee",
+      "bars": 100000,
+      "data_digest": "f6e413e413e61a53",
+      "engines": [
+        "manifoldbt",
+        "vectorbt",
+        "nautilus_trader"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 2.764863893389702e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 1.5347723092418164e-17
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.003376399941030006,
+              "final_equity": 99662.360005897,
+              "round_trips": 3522,
+              "fills": 7044,
+              "total_fees": 341.30496692018795
+            },
+            "vectorbt": {
+              "total_return": -0.0033763999410272067,
+              "final_equity": 99662.36000589728,
+              "round_trips": 3522,
+              "fills": null,
+              "total_fees": 341.3049669201895
+            }
+          },
+          "note": ""
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 9.700306691229343e-13,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 1.598121457391244e-12
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.003376399941030006,
+              "final_equity": 99662.360005897,
+              "round_trips": 3522,
+              "fills": 7044,
+              "total_fees": 341.30496692018795
+            },
+            "nautilus_trader": {
+              "total_return": -0.003376399942000008,
+              "final_equity": 99662.3600058,
+              "round_trips": 3522,
+              "fills": 7044,
+              "total_fees": 341.3049670800001
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "Sized in fixed units with a fee, like `ema_rsi_fees`: raptorbt has no fixed-quantity sizing, and a fee on a fraction of equity compares policy rather than arithmetic. See `ema_rsi_fees` for the measurements behind that."
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.00901850500031287,
+            0.00810732799982361,
+            0.00859578000017791,
+            0.008912586999940686,
+            0.009608585999558272,
+            0.009653851000621216,
+            0.00893896700017649
+          ],
+          "min_s": 0.00810732799982361,
+          "median_s": 0.00893896700017649,
+          "max_s": 0.009653851000621216,
+          "iqr_s": 0.0010128059993803618,
+          "iqr_over_median": 0.11330235354491912
+        },
+        "vectorbt": {
+          "samples_s": [
+            0.15067086399994878,
+            0.8855645860003278,
+            0.837715233000381,
+            0.1475225540007159,
+            0.8982430890000614,
+            0.1411274490001233,
+            0.844543227000031
+          ],
+          "min_s": 0.1411274490001233,
+          "median_s": 0.837715233000381,
+          "max_s": 0.8982430890000614,
+          "iqr_s": 0.7380420319996119,
+          "iqr_over_median": 0.8810178004716744
+        },
+        "nautilus_trader": {
+          "samples_s": [
+            33.29079305699997,
+            32.41353289699964,
+            30.63827013500031,
+            30.804314464000527,
+            31.722789858000397,
+            32.270512316999884,
+            30.3251153049996
+          ],
+          "min_s": 30.3251153049996,
+          "median_s": 31.722789858000397,
+          "max_s": 33.29079305699997,
+          "iqr_s": 1.775262761999329,
+          "iqr_over_median": 0.05596174768820381
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 93.48337924449608,
+          "min": 14.618772238254131,
+          "max": 109.23014167178076
+        },
+        "nautilus_trader": {
+          "median_of_ratios": 3456.2708295813027,
+          "min": 3301.5044939451823,
+          "max": 3998.053723459179
+        }
+      },
+      "noisy": true,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.9858177942487175,
+        "nautilus_trader": 0.9998856343192563
+      }
+    },
+    {
+      "workload": "kalman_trend",
+      "title": "Kalman-filtered level, long above / short below a 15 bps band, 5 bps fee",
+      "bars": 1000000,
+      "data_digest": "ac3e442a94f3cd06",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 8.440110832452774e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 4.0927261579781773e-17
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.0334371516323696,
+              "final_equity": 96656.28483676304,
+              "round_trips": 35220,
+              "fills": 70440,
+              "total_fees": 3337.9299983142287
+            },
+            "vectorbt": {
+              "total_return": -0.03343715163236113,
+              "final_equity": 96656.28483676388,
+              "round_trips": 35220,
+              "fills": null,
+              "total_fees": 3337.9299983142246
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "Sized in fixed units with a fee, like `ema_rsi_fees`: raptorbt has no fixed-quantity sizing, and a fee on a fraction of equity compares policy rather than arithmetic. See `ema_rsi_fees` for the measurements behind that.",
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.07428536499992333,
+            0.06885646200043993,
+            0.06861867099996743,
+            0.06859890899977472,
+            0.0686825630000385,
+            0.06855917000029876,
+            0.06915590399967186
+          ],
+          "min_s": 0.06855917000029876,
+          "median_s": 0.0686825630000385,
+          "max_s": 0.07428536499992333,
+          "iqr_s": 0.0005569949998971424,
+          "iqr_over_median": 0.00810970027278729
+        },
+        "vectorbt": {
+          "samples_s": [
+            2.0852375149997897,
+            2.8150634290004746,
+            2.1231372530000954,
+            2.735059455000737,
+            2.0988355250001405,
+            2.811632685999939,
+            2.0896322219996364
+          ],
+          "min_s": 2.0852375149997897,
+          "median_s": 2.1231372530000954,
+          "max_s": 2.8150634290004746,
+          "iqr_s": 0.7220004640003026,
+          "iqr_over_median": 0.3400630189970437
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 30.9411013367062,
+          "min": 28.0706369956174,
+          "max": 41.0103081176112
+        }
+      },
+      "noisy": true,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": 0.9941165672390458
+      }
+    },
+    {
+      "workload": "kalman_trend",
+      "title": "Kalman-filtered level, long above / short below a 15 bps band, 5 bps fee",
+      "bars": 10000000,
+      "data_digest": "73123cc435bd1913",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 7.421476766467095e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 7.967173587530852e-15
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": -0.26382055106973346,
+              "final_equity": 73617.94489302665,
+              "round_trips": 349797,
+              "fills": 699594,
+              "total_fees": 26401.515528078697
+            },
+            "vectorbt": {
+              "total_return": -0.26382055106972596,
+              "final_equity": 73617.9448930274,
+              "round_trips": 349797,
+              "fills": null,
+              "total_fees": 26401.5155280779
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "unsupported": {
+        "raptorbt": "Sized in fixed units with a fee, like `ema_rsi_fees`: raptorbt has no fixed-quantity sizing, and a fee on a fraction of equity compares policy rather than arithmetic. See `ema_rsi_fees` for the measurements behind that.",
+        "nautilus_trader": "Not run above 100,000 bars. NautilusTrader is event-driven: every bar goes through a simulated exchange and a Python strategy callback, so one call costs seconds per 100,000 bars and grows linearly with the series. Repeated and interleaved, a longer series does not fit the time budget of the job. The measured time at the ceiling is in the table, and `bench.py --engine-max-bars nautilus_trader=N` lifts the ceiling for a local run."
+      },
+      "beyond_ceiling": {
+        "nautilus_trader": 100000
+      },
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.6443529640000634,
+            0.6533057320002627,
+            0.6632185459993707,
+            0.6315927890000239,
+            0.6543186689996219,
+            0.6332408309999664,
+            0.6723899040007382
+          ],
+          "min_s": 0.6315927890000239,
+          "median_s": 0.6533057320002627,
+          "max_s": 0.6723899040007382,
+          "iqr_s": 0.02997771499940427,
+          "iqr_over_median": 0.04588619620345259
+        },
+        "vectorbt": {
+          "samples_s": [
+            26.934769870999844,
+            27.737850767000054,
+            25.494803673000206,
+            26.600147539999853,
+            26.252974037999593,
+            27.725834486000167,
+            26.266865509000127
+          ],
+          "min_s": 25.494803673000206,
+          "median_s": 26.600147539999853,
+          "max_s": 27.737850767000054,
+          "iqr_s": 1.4728604480005743,
+          "iqr_over_median": 0.055370386415555285
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 41.80126634910179,
+          "min": 38.44102947179103,
+          "max": 43.784028332818664
+        }
+      },
+      "noisy": false,
+      "cpu_over_wall": {
+        "manifoldbt": 1.0016651727962655,
+        "vectorbt": 0.9910527948109217
+      }
+    }
+  ],
+  "cold_start": {
+    "workload": "sma_cross",
+    "bars": 20000,
+    "engines": [
+      "manifoldbt",
+      "vectorbt",
+      "nautilus_trader"
+    ],
+    "samples_s": {
+      "manifoldbt": [
+        0.3656520979993729,
+        0.35313444700022956,
+        0.33443251799963036
+      ],
+      "vectorbt": [
+        2.1864160920003997,
+        1.937714245999814,
+        1.9626025130000926
+      ],
+      "nautilus_trader": [
+        1.7182859790000293,
+        1.660644255999614,
+        1.6416787970001678
+      ],
+      "baseline": [
+        0.2879754240002512,
+        0.2802354719997311,
+        0.2835148610001852
+      ]
+    },
+    "median_s": {
+      "manifoldbt": 0.35313444700022956,
+      "vectorbt": 1.9626025130000926,
+      "nautilus_trader": 1.660644255999614,
+      "baseline": 0.2835148610001852
+    },
+    "engine_share_s": {
+      "manifoldbt": 0.06961958600004436,
+      "vectorbt": 1.6790876519999074,
+      "nautilus_trader": 1.3771293949994288
+    },
+    "ratio": {
+      "vectorbt": 5.557663744423145,
+      "nautilus_trader": 4.702583591338328
+    }
+  },
+  "memory": {
+    "workload": "sma_cross",
+    "bars": 2000000,
+    "engines": [
+      "manifoldbt",
+      "vectorbt",
+      "nautilus_trader"
+    ],
+    "manifoldbt": {
+      "before_mb": 648.8064,
+      "peak_mb": 649.70752,
+      "added_mb": 0.9011199999999917,
+      "added_mb_per_million_bars": 0.45055999999999585,
+      "seconds": 0.043296178000673535,
+      "mode": "memory",
+      "engine": "mbt",
+      "workload": "sma_cross",
+      "bars": 2000000
+    },
+    "vectorbt": {
+      "before_mb": 521.99424,
+      "peak_mb": 875.421696,
+      "added_mb": 353.427456,
+      "added_mb_per_million_bars": 176.713728,
+      "seconds": 3.3660995840000396,
+      "mode": "memory",
+      "engine": "vbt",
+      "workload": "sma_cross",
+      "bars": 2000000
+    },
+    "nautilus_trader": {
+      "before_mb": 594.321408,
+      "peak_mb": 596.00896,
+      "added_mb": 1.6875519999999824,
+      "added_mb_per_million_bars": 16.875519999999824,
+      "seconds": 5.246138355999392,
+      "mode": "memory",
+      "engine": "nt",
+      "workload": "sma_cross",
+      "bars": 100000
+    }
+  },
+  "sweeps": null,
+  "sweep_reps": null
+}

@@ -1,0 +1,305 @@
+{
+ "schema_version": 3,
+ "kind": "vs_hftbacktest_nautilus",
+ "started_at": "2026-12-07T19:37:07Z",
+ "environment": {
+  "python": "3.12.16",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "machine": "x86_64",
+  "cpu_count_logical": 4,
+  "cpu_count_physical": 2,
+  "ram_gb": 16.8,
+  "versions": {
+   "manifoldbt": "0.36.1",
+   "hftbacktest": "2.4.4",
+   "nautilus_trader": "1.231.0",
+   "numba": "0.68.0",
+   "numpy": "2.2.6",
+   "pandas": "3.1.0",
+   "pyarrow": "26.0.0"
+  },
+  "manifoldbt_native_sha256": "08113d51a0f1ca6e0a60fa3063c4cc0bbbd40dcd76ae31e1a0aa78d978d1eb6d"
+ },
+ "args": {
+  "day": "2025-08-13",
+  "workloads": [
+   "mbo_join_mbo"
+  ],
+  "engines": [
+   "manifoldbt",
+   "hftbacktest",
+   "nautilus"
+  ],
+  "reps": 3,
+  "probe_window": [
+   36000,
+   39600
+  ],
+  "itch": "/home/runner/work/manifoldbt/manifoldbt/bench-data/itch-extract/AAPL.itch",
+  "no_replay": false,
+  "fail_on_blocked": true,
+  "tmp": "/home/runner/work/manifoldbt/manifoldbt/bench-data/tmp",
+  "out": "results-orders.json"
+ },
+ "workloads": {
+  "mbo_join_mbo": {
+   "doc": "join the best bid and ask with a round lot, stand aside behind a crowded best (Nasdaq ITCH, AAPL)",
+   "kind": "mbo",
+   "tier": "mbo",
+   "latency": "zero",
+   "window_s": null,
+   "engines": {
+    "manifoldbt": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 0.391,
+      "median": 0.392,
+      "max": 0.401,
+      "iqr": 0.010000000000000009,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 0.607,
+      "median": 0.611,
+      "max": 0.624,
+      "iqr": 0.017000000000000015,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.022,
+      "median": 0.023,
+      "max": 0.315,
+      "iqr": 0.293,
+      "noisy": true
+     },
+     "engine_only_s": null,
+     "convert_s": null,
+     "replay_s": {
+      "n": 3,
+      "min": 0.263,
+      "median": 0.265,
+      "max": 0.266,
+      "iqr": 0.0030000000000000027,
+      "noisy": false
+     },
+     "memory_mb": {
+      "baseline_data": 287.8,
+      "peak": 978.4,
+      "added_by_engine": 690.6
+     },
+     "result": {
+      "posts": 20002,
+      "requotes": 15989,
+      "fills": 10261,
+      "volume": 435096.0,
+      "position": 286.0,
+      "fees": 0.0,
+      "orders_served": 5170
+     }
+    },
+    "hftbacktest": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 0.703,
+      "median": 0.721,
+      "max": 0.778,
+      "iqr": 0.07500000000000007,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 5.317,
+      "median": 5.407,
+      "max": 5.44,
+      "iqr": 0.12300000000000022,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.079,
+      "median": 0.081,
+      "max": 0.097,
+      "iqr": 0.018000000000000002,
+      "noisy": true
+     },
+     "engine_only_s": null,
+     "convert_s": null,
+     "replay_s": {
+      "n": 3,
+      "min": 0.723,
+      "median": 0.735,
+      "max": 0.743,
+      "iqr": 0.020000000000000018,
+      "noisy": false
+     },
+     "memory_mb": {
+      "baseline_data": 257.4,
+      "peak": 519.7,
+      "added_by_engine": 262.3
+     },
+     "result": {
+      "code_end": 0,
+      "wakes": 125999,
+      "posts": 20124,
+      "cancels": 14960,
+      "requotes": 14950,
+      "submit_errors": 0,
+      "fills": 5162,
+      "volume": 516200.0,
+      "position": 400.0,
+      "balance": -114746.00000000012,
+      "fee": 0.0
+     }
+    },
+    "nautilus": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 25.173,
+      "median": 25.291,
+      "max": 25.558,
+      "iqr": 0.38500000000000156,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 25.173,
+      "median": 25.291,
+      "max": 25.558,
+      "iqr": 0.38500000000000156,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0,
+      "iqr": 0.0,
+      "noisy": false
+     },
+     "engine_only_s": {
+      "n": 3,
+      "min": 23.003,
+      "median": 23.117,
+      "max": 23.261,
+      "iqr": 0.2579999999999991,
+      "noisy": false
+     },
+     "convert_s": {
+      "n": 3,
+      "min": 1.54,
+      "median": 1.55,
+      "max": 1.556,
+      "iqr": 0.016000000000000014,
+      "noisy": false
+     },
+     "replay_s": {
+      "n": 3,
+      "min": 10.404,
+      "median": 10.472,
+      "max": 10.522,
+      "iqr": 0.11800000000000033,
+      "noisy": false
+     },
+     "memory_mb": {
+      "baseline_data": 257.6,
+      "peak": 997.4,
+      "added_by_engine": 739.8
+     },
+     "result": {
+      "wakes": 125999,
+      "posts": 20067,
+      "cancels": 14936,
+      "requotes": 14872,
+      "rejected": 0,
+      "fills": 6828,
+      "volume": 568622.0,
+      "position": -234.0,
+      "engine_seconds": 23.261,
+      "convert_seconds": 1.55,
+      "run_total_seconds": 24.811,
+      "reject_reasons": []
+     }
+    }
+   },
+   "parity": {
+    "reference": "manifoldbt",
+    "pairs": {
+     "hftbacktest_vs_manifoldbt": {
+      "quotes": {
+       "hftbacktest": 20124,
+       "manifoldbt": 20002,
+       "common": 19215,
+       "same_price": 19215,
+       "only_hftbacktest": 909,
+       "only_manifoldbt": 787
+      },
+      "first_divergence": {
+       "wake": 428,
+       "side": -1
+      },
+      "verdicts": {
+       "both_served": 4790,
+       "hftbacktest_only": 83,
+       "manifoldbt_only": 174,
+       "neither": 14168
+      },
+      "same_executed_qty_when_both_served": 3638,
+      "fill_time_lag_ms": {
+       "p10": 0.0,
+       "median": 0.0,
+       "p90": 0.0
+      },
+      "served_quotes": {
+       "hftbacktest": 5162,
+       "manifoldbt": 5170
+      }
+     },
+     "nautilus_vs_manifoldbt": {
+      "quotes": {
+       "nautilus": 20067,
+       "manifoldbt": 20002,
+       "common": 19038,
+       "same_price": 19038,
+       "only_nautilus": 1029,
+       "only_manifoldbt": 964
+      },
+      "first_divergence": {
+       "wake": 53,
+       "side": -1
+      },
+      "verdicts": {
+       "both_served": 4891,
+       "nautilus_only": 1499,
+       "manifoldbt_only": 0,
+       "neither": 12648
+      },
+      "same_executed_qty_when_both_served": 3854,
+      "fill_time_lag_ms": {
+       "p10": -0.42264,
+       "median": 0.0,
+       "p90": 0.335801
+      },
+      "served_quotes": {
+       "nautilus": 6828,
+       "manifoldbt": 5170
+      }
+     }
+    },
+    "reference_used": "manifoldbt"
+   }
+  }
+ },
+ "data": {
+  "itch_extract": {
+   "path": "AAPL.itch",
+   "bytes": 40264920,
+   "sha256": "6d66ec7f49fc61971f4617208d179258ebf26a976a29a10255dfb7574fd07106"
+  }
+ },
+ "finished_at": "2026-12-07T19:39:36Z"
+}

@@ -1,0 +1,27 @@
+{
+ "schema_version": 3,
+ "kind": "exact_queue_replay",
+ "quotes_sent_at_one_price_by_every_engine": 18583,
+ "quotes_judged": 6298,
+ "exact_queue_serves": 4772,
+ "engines": {
+  "manifoldbt": {
+   "served": 4769,
+   "exact_queue_agrees": 4769,
+   "spurious": 0,
+   "missed": 3
+  },
+  "hftbacktest": {
+   "served": 4684,
+   "exact_queue_agrees": 4603,
+   "spurious": 81,
+   "missed": 169
+  },
+  "nautilus": {
+   "served": 6226,
+   "exact_queue_agrees": 4772,
+   "spurious": 1454,
+   "missed": 0
+  }
+ }
+}
