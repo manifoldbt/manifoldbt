@@ -340,6 +340,29 @@ def _frames(key: str, df) -> Dict[str, Any]:
     return {"BENCH": df}
 
 
+def _wrangler_frame(frame):
+    """The OHLCV frame the wrangler reads, on buffers it can write to.
+
+    The wrangler takes each row as a writable buffer, and pandas 3 marks the
+    array behind a single-block frame read-only. Assembling the frame from one
+    owned column at a time makes pandas build a fresh array when the wrangler
+    asks for the values. Checked here, so a pandas release that changes this
+    fails on a named line.
+    """
+    import numpy as np
+    import pandas as pd
+
+    index = pd.DatetimeIndex(frame["timestamp"], name="timestamp")
+    out = pd.concat(
+        [pd.Series(frame[c].to_numpy(dtype=np.float64, copy=True), index=index, name=c)
+         for c in ("open", "high", "low", "close", "volume")],
+        axis=1,
+    )
+    if not out.values.flags.writeable:
+        raise RuntimeError("the OHLCV frame handed to BarDataWrangler is read-only")
+    return out
+
+
 def _build(key: str, df):
     p = WORKLOADS[key].params
     kind = "ema_rsi" if key == "ema_rsi_fees" else "sma"
@@ -350,7 +373,7 @@ def _build(key: str, df):
         instrument = _instrument(symbol, fee_bps)
         bar_type = _bar_type(symbol)
         bars.append((instrument, BarDataWrangler(bar_type, instrument).process(
-            frame.set_index("timestamp")[["open", "high", "low", "close", "volume"]])))
+            _wrangler_frame(frame))))
         legs.append(_Leg(instrument, bar_type, p, kind))
 
     engine = BacktestEngine(config=BacktestEngineConfig(

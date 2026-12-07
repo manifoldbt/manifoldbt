@@ -1,0 +1,532 @@
+# One run, every engine, for a written comparison.
+#
+# The three benchmark workflows beside this one each publish a result file that
+# is regenerated at every release. This one is a snapshot: it runs the same
+# harnesses once, with every engine at its current release, and keeps the raw
+# results next to the run that produced them, under benchmarks/article/results.
+# It lives on its own branch, publishes nothing to the default branch, and
+# leaves the three published result files alone.
+#
+# What it adds to the published runs:
+#   - vectorbt at its current release, timed twice: with its optional Rust
+#     backend installed, and without it (numba only);
+#   - NautilusTrader on a 1,000,000-bar series, ten times its usual ceiling;
+#   - the order-book workloads on both pinned days rather than one;
+#   - the GPU sweeps in the same run as the CPU sweeps they are read against.
+
+name: Benchmark for the written comparison
+
+on:
+  push:
+    branches: ["article/**"]
+    paths:
+      - ".github/workflows/bench-article.yml"
+      - "benchmarks/vs_vectorbt/**"
+      - "benchmarks/vs_hft/**"
+      - "benchmarks/gpu/**"
+      - "!benchmarks/**/results/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-article-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: "1"
+  # Pinned, like every other engine in the run: a snapshot names its versions.
+  MANIFOLDBT_VERSION: "0.36.1"
+
+jobs:
+  # ------------------------------------------------------------------------ #
+  # Bars: single backtests, cold start, memory
+  # ------------------------------------------------------------------------ #
+  bars:
+    name: bars, vectorbt on ${{ matrix.backend }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # vectorbt with its Rust backend installed, and NautilusTrader.
+          - backend: rust
+            engines: "vectorbt nautilus_trader"
+          # vectorbt alone, on numba only: the same adapter, the backend removed.
+          - backend: numba
+            engines: "vectorbt"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the engines from PyPI
+        shell: bash
+        run: |
+          set -e
+          python -m pip install --upgrade pip
+          pip install "manifoldbt==${MANIFOLDBT_VERSION}"
+          pip install -r benchmarks/vs_vectorbt/requirements-lock.txt
+          pip install --no-deps -r benchmarks/vs_vectorbt/requirements-nautilus.txt
+          if [ "${{ matrix.backend }}" = "numba" ]; then
+            pip uninstall -y vectorbt-rust
+          fi
+      - name: Record the resolved environment
+        shell: bash
+        run: |
+          pip freeze | grep -iE '^(manifoldbt|vectorbt|vectorbt-rust|nautilus[-_]trader|numpy|numba|pandas|psutil|plotly)==' || true
+          python - <<'EOF'
+          import importlib.util
+          import vectorbt as vbt
+          print("vectorbt", vbt.__version__,
+                "| engine setting:", vbt.settings["engine"],
+                "| vectorbt_rust importable:", importlib.util.find_spec("vectorbt_rust") is not None)
+          EOF
+      - name: Run the benchmark
+        shell: bash
+        working-directory: benchmarks/vs_vectorbt
+        run: |
+          python bench.py \
+            --engines ${{ matrix.engines }} \
+            --bars 100000 1000000 10000000 \
+            --reps 7 \
+            --cold-start-reps 3 \
+            --memory-bars 2000000 \
+            --out "results-bars-${{ matrix.backend }}.json"
+      - name: Render the report
+        if: always()
+        shell: bash
+        working-directory: benchmarks/vs_vectorbt
+        run: |
+          if [ -f "results-bars-${{ matrix.backend }}.json" ]; then
+            python report.py "results-bars-${{ matrix.backend }}.json"
+          else
+            echo "no result file: the benchmark did not get far enough to write one"
+          fi
+      - name: Upload the raw result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: article-bars-${{ matrix.backend }}
+          path: benchmarks/vs_vectorbt/results-bars-*.json
+          if-no-files-found: warn
+
+  # ------------------------------------------------------------------------ #
+  # Bars: NautilusTrader on a longer series
+  # ------------------------------------------------------------------------ #
+  # Its usual ceiling of 100,000 bars is a time budget, not a verdict. Here it
+  # gets a job of its own on 1,000,000 bars, three workloads, three repetitions:
+  # one call costs tens of seconds, so this is what fits.
+  bars-nautilus-long:
+    name: bars, NautilusTrader at 1,000,000
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the engines from PyPI
+        shell: bash
+        run: |
+          set -e
+          python -m pip install --upgrade pip
+          pip install "manifoldbt==${MANIFOLDBT_VERSION}"
+          pip install -r benchmarks/vs_vectorbt/requirements-lock.txt
+          pip install --no-deps -r benchmarks/vs_vectorbt/requirements-nautilus.txt
+      - name: Run the benchmark
+        shell: bash
+        working-directory: benchmarks/vs_vectorbt
+        run: |
+          python bench.py \
+            --engines nautilus_trader \
+            --workloads sma_cross sma_cross_metrics ema_rsi_fees \
+            --bars 1000000 \
+            --engine-max-bars nautilus_trader=1000000 \
+            --reps 3 \
+            --cold-start-reps 0 \
+            --memory-bars 0 \
+            --out "results-bars-nautilus-long.json"
+      - name: Render the report
+        if: always()
+        shell: bash
+        working-directory: benchmarks/vs_vectorbt
+        run: |
+          if [ -f results-bars-nautilus-long.json ]; then
+            python report.py results-bars-nautilus-long.json
+          else
+            echo "no result file: the benchmark did not get far enough to write one"
+          fi
+      - name: Upload the raw result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: article-bars-nautilus-long
+          path: benchmarks/vs_vectorbt/results-bars-nautilus-long.json
+          if-no-files-found: warn
+
+  # ------------------------------------------------------------------------ #
+  # Bars: parameter sweeps on the CPU
+  # ------------------------------------------------------------------------ #
+  bars-sweeps:
+    name: bars, parameter sweeps
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the engines from PyPI
+        shell: bash
+        run: |
+          set -e
+          python -m pip install --upgrade pip
+          pip install "manifoldbt==${MANIFOLDBT_VERSION}"
+          pip install -r benchmarks/vs_vectorbt/requirements-lock.txt
+          pip install --no-deps -r benchmarks/vs_vectorbt/requirements-nautilus.txt
+      - name: Activate the benchmark licence
+        env:
+          MANIFOLDBT_CI_LICENSE: ${{ secrets.MANIFOLDBT_CI_LICENSE }}
+        shell: bash
+        working-directory: benchmarks/vs_vectorbt
+        run: python ci_activate.py
+      - name: Run the sweeps
+        shell: bash
+        working-directory: benchmarks/vs_vectorbt
+        # The four points of the published sweeps job, so that the GPU job
+        # below can be read against them.
+        run: |
+          python bench.py \
+            --engines vectorbt nautilus_trader \
+            --workloads sma_cross \
+            --bars 100000 \
+            --reps 1 \
+            --cold-start-reps 0 \
+            --sweep 20000:5000 20000:20000:oos 200000:10000:oos 200000:150000:oos \
+            --sweep-reps 5 \
+            --out "results-bars-sweeps.json"
+      - name: Render the report
+        if: always()
+        shell: bash
+        working-directory: benchmarks/vs_vectorbt
+        run: |
+          if [ -f results-bars-sweeps.json ]; then
+            python report.py results-bars-sweeps.json
+          else
+            echo "no result file: the grids did not get far enough to write one"
+          fi
+      - name: Upload the raw result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: article-bars-sweeps
+          path: benchmarks/vs_vectorbt/results-bars-sweeps.json
+          if-no-files-found: warn
+
+  # ------------------------------------------------------------------------ #
+  # Order books by price and best bid/ask, both pinned days
+  # ------------------------------------------------------------------------ #
+  books:
+    name: books and best bid/ask, ${{ matrix.day }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ["2025-08-13", "2025-08-23"]
+    env:
+      BENCH_PUBLIC: "1"
+      BENCH_DIR: benchmarks/vs_hft
+      BENCH_HFT_DATA: ${{ github.workspace }}/bench-data
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the engines from PyPI
+        shell: bash
+        run: |
+          set -e
+          python -m pip install --upgrade pip
+          pip install "manifoldbt==${MANIFOLDBT_VERSION}"
+          pip install -r ${BENCH_DIR}/requirements-lock.txt
+          pip install --no-deps -r ${BENCH_DIR}/requirements-nautilus.txt
+      - name: Record the resolved environment
+        shell: bash
+        run: pip freeze | grep -iE '^(manifoldbt|hftbacktest|nautilus.trader|numpy|numba|pandas|pyarrow|psutil)=' || true
+      - name: Activate the benchmark licence
+        env:
+          MANIFOLDBT_CI_LICENSE: ${{ secrets.MANIFOLDBT_CI_LICENSE }}
+        shell: bash
+        working-directory: ${{ env.BENCH_DIR }}
+        run: python ci_activate.py
+      - name: Restore the prepared data
+        uses: actions/cache@v4
+        with:
+          path: bench-data
+          key: bench-data-books-${{ matrix.day }}-${{ hashFiles('benchmarks/vs_hft/data.py', 'benchmarks/vs_hft/spec.py') }}
+      - name: Download and fingerprint the day
+        shell: bash
+        working-directory: ${{ env.BENCH_DIR }}
+        run: python prep_cli.py "${{ matrix.day }}"
+      - name: Run the benchmark
+        shell: bash
+        working-directory: ${{ env.BENCH_DIR }}
+        run: |
+          python bench.py \
+            --day "${{ matrix.day }}" \
+            --reps 3 \
+            --workloads mm_ladder_l2 mm_touch_bbo flow_taker_bbo probe_l2_zero probe_l2_nominal \
+            --fail-on-blocked \
+            --out "results-books-${{ matrix.day }}.json"
+      - name: Render the report
+        if: always()
+        shell: bash
+        working-directory: ${{ env.BENCH_DIR }}
+        run: |
+          if [ -f "results-books-${{ matrix.day }}.json" ]; then python report.py "results-books-${{ matrix.day }}.json"
+          else echo "no result file: the benchmark did not get far enough to write one"; fi
+      - name: Upload the raw result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: article-books-${{ matrix.day }}
+          path: benchmarks/vs_hft/results-books-*.json
+          if-no-files-found: warn
+
+  # ------------------------------------------------------------------------ #
+  # Order by order (Nasdaq ITCH), and the exact-queue replay
+  # ------------------------------------------------------------------------ #
+  orders:
+    name: order by order
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      BENCH_PUBLIC: "1"
+      BENCH_DIR: benchmarks/vs_hft
+      BENCH_HFT_DATA: ${{ github.workspace }}/bench-data
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the engines from PyPI
+        shell: bash
+        run: |
+          set -e
+          python -m pip install --upgrade pip
+          pip install "manifoldbt==${MANIFOLDBT_VERSION}"
+          pip install -r ${BENCH_DIR}/requirements-lock.txt
+          pip install --no-deps -r ${BENCH_DIR}/requirements-nautilus.txt
+      - name: Activate the benchmark licence
+        env:
+          MANIFOLDBT_CI_LICENSE: ${{ secrets.MANIFOLDBT_CI_LICENSE }}
+        shell: bash
+        working-directory: ${{ env.BENCH_DIR }}
+        run: python ci_activate.py
+      - name: Restore the extract
+        id: extract-cache
+        uses: actions/cache@v4
+        with:
+          path: bench-data/itch-extract
+          key: bench-data-itch-S112825-AAPL-${{ hashFiles('benchmarks/vs_hft/itch.py') }}
+      - name: Download the Nasdaq day file and extract AAPL
+        if: steps.extract-cache.outputs.cache-hit != 'true'
+        shell: bash
+        working-directory: ${{ env.BENCH_DIR }}
+        run: python itch_cli.py --day 2025-11-28 --symbols AAPL --out "${BENCH_HFT_DATA}/itch-extract"
+      - name: Run the benchmark
+        shell: bash
+        working-directory: ${{ env.BENCH_DIR }}
+        run: |
+          python bench.py \
+            --day "2025-08-13" \
+            --reps 3 \
+            --itch "${BENCH_HFT_DATA}/itch-extract/AAPL.itch" \
+            --workloads mbo_join_mbo \
+            --fail-on-blocked \
+            --out "results-orders.json"
+      - name: Judge the quotes against an exact replay
+        shell: bash
+        working-directory: ${{ env.BENCH_DIR }}
+        run: |
+          python fifo_truth.py "${BENCH_HFT_DATA}/itch-extract/AAPL.itch" \
+            manifoldbt="${BENCH_HFT_DATA}/tmp/mbo_join_mbo_manifoldbt.npz" \
+            hftbacktest="${BENCH_HFT_DATA}/tmp/mbo_join_mbo_hftbacktest.npz" \
+            nautilus="${BENCH_HFT_DATA}/tmp/mbo_join_mbo_nautilus.npz" \
+            --json results-orders-exact-replay.json | tee exact-replay.md
+          cat exact-replay.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Render the report
+        if: always()
+        shell: bash
+        working-directory: ${{ env.BENCH_DIR }}
+        run: |
+          if [ -f results-orders.json ]; then python report.py results-orders.json
+          else echo "no result file: the benchmark did not get far enough to write one"; fi
+      - name: Upload the raw result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: article-orders
+          path: benchmarks/vs_hft/results-orders*.json
+          if-no-files-found: warn
+
+  # ------------------------------------------------------------------------ #
+  # Order-book parameter sweeps
+  # ------------------------------------------------------------------------ #
+  book-sweeps:
+    name: books, parameter sweeps
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      BENCH_PUBLIC: "1"
+      BENCH_DIR: benchmarks/vs_hft
+      BENCH_HFT_DATA: ${{ github.workspace }}/bench-data
+      DAY: "2025-08-13"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the engines from PyPI
+        shell: bash
+        run: |
+          set -e
+          python -m pip install --upgrade pip
+          pip install "manifoldbt==${MANIFOLDBT_VERSION}"
+          pip install -r ${BENCH_DIR}/requirements-lock.txt
+          pip install --no-deps -r ${BENCH_DIR}/requirements-nautilus.txt
+      - name: Activate the benchmark licence
+        env:
+          MANIFOLDBT_CI_LICENSE: ${{ secrets.MANIFOLDBT_CI_LICENSE }}
+        shell: bash
+        working-directory: ${{ env.BENCH_DIR }}
+        run: python ci_activate.py
+      - name: Restore the prepared data
+        uses: actions/cache@v4
+        with:
+          path: bench-data
+          key: bench-data-sweeps-2025-08-13-${{ hashFiles('benchmarks/vs_hft/data.py', 'benchmarks/vs_hft/spec.py') }}
+      - name: Run the sweeps
+        shell: bash
+        working-directory: ${{ env.BENCH_DIR }}
+        run: |
+          python sweep.py --family maker --day "$DAY" --window 36000 43200 \
+            --grids 4 16 64 256 --workers 4 --nt-max-combos 8 \
+            --out "results-sweeps-maker.json"
+          python sweep_mbt.py --family maker --day "$DAY" --window 36000 43200 \
+            --grids 4 16 64 256 --workers 4 --identity 8 \
+            --out "results-sweeps-mbt-maker.json"
+          python sweep.py --family latency --day "$DAY" --window 36000 43200 \
+            --grids 16 --workers 4 --nt-max-combos 8 \
+            --out "results-sweeps-latency.json"
+          python sweep_mbt.py --family latency --day "$DAY" --window 36000 43200 \
+            --grids 16 --workers 4 --identity 8 \
+            --out "results-sweeps-mbt-latency.json"
+          python sweep.py --family taker --day "$DAY" \
+            --grids 12 --workers 4 --nt-max-combos 6 \
+            --out "results-sweeps-taker.json"
+          python sweep_mbt.py --family taker --day "$DAY" \
+            --grids 12 --workers 4 --calls full --identity 4 \
+            --out "results-sweeps-mbt-taker.json"
+      - name: Upload the raw result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: article-book-sweeps
+          path: benchmarks/vs_hft/results-sweeps-*.json
+          if-no-files-found: warn
+
+  # ------------------------------------------------------------------------ #
+  # The CPU sweeps again, on a GPU (an NVIDIA L4 on Modal)
+  # ------------------------------------------------------------------------ #
+  gpu:
+    name: sweeps on a GPU (Modal L4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BENCH_GPU: L4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the Modal client
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r benchmarks/gpu/requirements-ci.txt
+      - name: Run the sweeps on a GPU
+        shell: bash
+        working-directory: benchmarks/gpu
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          MANIFOLDBT_CI_LICENSE: ${{ secrets.MANIFOLDBT_CI_LICENSE }}
+        run: |
+          modal run modal_app.py --reps 7 --sweep "" --out results-gpu.json
+      - name: Upload the raw result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: article-gpu
+          path: benchmarks/gpu/results-gpu.json
+          if-no-files-found: warn
+
+  # ------------------------------------------------------------------------ #
+  # Keep the raw results next to the run that produced them
+  # ------------------------------------------------------------------------ #
+  collect:
+    name: keep the results
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [bars, bars-nautilus-long, bars-sweeps, books, orders, book-sweeps, gpu]
+    # Whatever came back is kept, with the conclusion of every job beside it: a
+    # snapshot with one job missing says so instead of disappearing.
+    if: always()
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: article-*
+          path: artifacts
+          merge-multiple: true
+      - name: Commit the results to this branch
+        shell: bash
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -e
+          dest="benchmarks/article/results/run-${GITHUB_RUN_ID}"
+          mkdir -p "$dest"
+          cp artifacts/*.json "$dest"/ 2>/dev/null || echo "no result file came back"
+          python3 - "$dest" <<'EOF'
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS"])
+          manifest = {
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "run_url": "%s/%s/actions/runs/%s" % (
+                  os.environ["GITHUB_SERVER_URL"], os.environ["GITHUB_REPOSITORY"],
+                  os.environ["GITHUB_RUN_ID"]),
+              "commit": os.environ["GITHUB_SHA"],
+              "ref": os.environ["GITHUB_REF_NAME"],
+              "manifoldbt": os.environ["MANIFOLDBT_VERSION"],
+              "jobs": {name: job["result"] for name, job in needs.items()},
+              "files": sorted(f for f in os.listdir(sys.argv[1]) if f.endswith(".json")),
+          }
+          with open(os.path.join(sys.argv[1], "manifest.json"), "w") as f:
+              json.dump(manifest, f, indent=1)
+          print(json.dumps(manifest, indent=1))
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dest"
+          git commit -m "bench: keep the results of run ${GITHUB_RUN_ID} [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
