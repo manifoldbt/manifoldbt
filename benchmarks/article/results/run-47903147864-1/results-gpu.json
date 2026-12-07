@@ -1,0 +1,439 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-07T20:52:35.736154+00:00",
+  "environment": {
+    "platform": "Modal L4",
+    "os": "Linux",
+    "os_release": "4.19.0-gvisor",
+    "arch": "x86_64",
+    "cpu": "unknown",
+    "cores": {
+      "os_cpu_count": 4,
+      "affinity": 4,
+      "cgroup_quota": null,
+      "usable": 4
+    },
+    "cpu_threads": 4,
+    "ram_gb": 364.6,
+    "gpus": [
+      {
+        "name": "NVIDIA L4",
+        "driver_version": "620.70.06",
+        "memory.total": "23034 MiB",
+        "compute_cap": "8.9"
+      }
+    ],
+    "python": "3.12.10",
+    "versions": {
+      "manifoldbt": "0.36.1",
+      "numpy": "2.4.3",
+      "pandas": "2.3.3"
+    }
+  },
+  "reps": 7,
+  "calibration": {
+    "sans_bracket": {
+      "sweep_u": [
+        [
+          2.0,
+          311.3606770833333
+        ],
+        [
+          58.0,
+          12.178969109195402
+        ],
+        [
+          232.0,
+          3.248192798132184
+        ],
+        [
+          928.0,
+          1.5974373653017242
+        ],
+        [
+          3712.0,
+          0.41488121295797414
+        ],
+        [
+          14848.0,
+          0.17254737817041893
+        ],
+        [
+          59392.0,
+          0.16400989884847722
+        ],
+        [
+          118784.0,
+          0.148856561302682
+        ]
+      ],
+      "sweep_ev_lat": 1664.804469273743,
+      "sweep_ev_debit": 0.700946152669393,
+      "scan_nk": [
+        [
+          2048.0,
+          0.14639565630713902
+        ],
+        [
+          8192.0,
+          0.10293936351804144
+        ]
+      ],
+      "scan_lat": [
+        [
+          2.0,
+          1556.1492926866315
+        ],
+        [
+          3712.0,
+          2222.266113897673
+        ]
+      ],
+      "scan_ev_debit": 0.700946152669393,
+      "scan_fixe": 380000.0,
+      "aux_barre": 0.0,
+      "scan_octet": 0.02447514235973358
+    },
+    "un_ordre": {
+      "sweep_u": [
+        [
+          2.0,
+          455.078125
+        ],
+        [
+          58.0,
+          18.249040201883755
+        ],
+        [
+          232.0,
+          4.917230829393123
+        ],
+        [
+          928.0,
+          2.4431601338002875
+        ],
+        [
+          3712.0,
+          0.686078503836759
+        ],
+        [
+          14848.0,
+          0.30851789276554165
+        ],
+        [
+          59392.0,
+          0.30042474362413313
+        ],
+        [
+          118784.0,
+          0.27598180076628354
+        ]
+      ],
+      "sweep_ev_lat": 1664.804469273743,
+      "sweep_ev_debit": 0.700946152669393,
+      "scan_nk": [
+        [
+          2048.0,
+          0.14639565630713902
+        ],
+        [
+          8192.0,
+          0.10293936351804144
+        ]
+      ],
+      "scan_lat": [
+        [
+          2.0,
+          4720.897788744658
+        ],
+        [
+          3712.0,
+          9977.006177139785
+        ]
+      ],
+      "scan_ev_debit": 0.700946152669393,
+      "scan_fixe": 432000.0,
+      "aux_barre": 19.39385986328125,
+      "scan_octet": 0.02447514235973358
+    },
+    "avec_bracket": {
+      "sweep_u": [
+        [
+          2.0,
+          528.4830729166666
+        ],
+        [
+          58.0,
+          21.812466901590927
+        ],
+        [
+          232.0,
+          5.9475706273640965
+        ],
+        [
+          928.0,
+          2.9903718794899423
+        ],
+        [
+          3712.0,
+          0.8323710177430993
+        ],
+        [
+          14848.0,
+          0.3710166205268086
+        ],
+        [
+          59392.0,
+          0.36255878689250043
+        ],
+        [
+          118784.0,
+          0.3336476293103448
+        ]
+      ],
+      "sweep_ev_lat": 1664.804469273743,
+      "sweep_ev_debit": 0.700946152669393,
+      "scan_nk": [
+        [
+          2048.0,
+          0.14639565630713902
+        ],
+        [
+          8192.0,
+          0.10293936351804144
+        ]
+      ],
+      "scan_lat": [
+        [
+          2.0,
+          6156.477354211484
+        ],
+        [
+          3712.0,
+          10834.019485530824
+        ]
+      ],
+      "scan_ev_debit": 0.700946152669393,
+      "scan_fixe": 516000.0,
+      "aux_barre": 17.016246795654297,
+      "scan_octet": 0.02447514235973358
+    },
+    "mesure_ms": 3975.9017449999997
+  },
+  "sweeps": [
+    {
+      "bars": 20000,
+      "combos": 5000,
+      "requested_combos": 5000,
+      "grid": {
+        "fast": 50,
+        "slow": 100
+      },
+      "data_digest": "0d360424244ea1ee",
+      "tier_before": {
+        "pro": true
+      },
+      "parity": {
+        "status": "exact",
+        "combos_compared": 5000,
+        "worst_abs_return_delta": 0.0,
+        "worst_component": null,
+        "worst_pair": null,
+        "reference": "cpu",
+        "reference_threads": 4,
+        "identical_cells": 5000
+      },
+      "timings": {
+        "seconds": 0.03694374899999886,
+        "per_combo_us": 7.388749799999772,
+        "first_call_s": 0.4737572209999996,
+        "stats": {
+          "samples_s": [
+            0.035017298999999724,
+            0.03750093699999901,
+            0.03860550299999943,
+            0.038077430999999606,
+            0.03694374899999886,
+            0.03330996399999897,
+            0.036087606000000605
+          ],
+          "min_s": 0.03330996399999897,
+          "median_s": 0.03694374899999886,
+          "max_s": 0.03860550299999943,
+          "iqr_s": 0.003060131999999882,
+          "iqr_over_median": 0.0828321998398153
+        },
+        "noisy": false,
+        "reps": 7
+      },
+      "fallbacks": [],
+      "unstable_reps": 0,
+      "tier_after": {
+        "pro": true
+      },
+      "status": "exact",
+      "reason": null
+    },
+    {
+      "bars": 20000,
+      "combos": 20000,
+      "requested_combos": 20000,
+      "grid": {
+        "fast": 125,
+        "slow": 160
+      },
+      "data_digest": "0d360424244ea1ee",
+      "tier_before": {
+        "pro": true
+      },
+      "parity": {
+        "status": "exact",
+        "combos_compared": 20000,
+        "worst_abs_return_delta": 0.0,
+        "worst_component": null,
+        "worst_pair": null,
+        "reference": "cpu",
+        "reference_threads": 4,
+        "identical_cells": 20000
+      },
+      "timings": {
+        "seconds": 0.11449405199999951,
+        "per_combo_us": 5.724702599999976,
+        "first_call_s": 0.12133472800000078,
+        "stats": {
+          "samples_s": [
+            0.11838821400000121,
+            0.11449405199999951,
+            0.11255029199999989,
+            0.1159599379999996,
+            0.11510486999999969,
+            0.11229207599999924,
+            0.10831112000000154
+          ],
+          "min_s": 0.10831112000000154,
+          "median_s": 0.11449405199999951,
+          "max_s": 0.11838821400000121,
+          "iqr_s": 0.0036678620000003548,
+          "iqr_over_median": 0.03203539341939239
+        },
+        "noisy": false,
+        "reps": 7
+      },
+      "fallbacks": [],
+      "unstable_reps": 0,
+      "tier_after": {
+        "pro": true
+      },
+      "status": "exact",
+      "reason": null
+    },
+    {
+      "bars": 200000,
+      "combos": 10000,
+      "requested_combos": 10000,
+      "grid": {
+        "fast": 100,
+        "slow": 100
+      },
+      "data_digest": "41728ac4d4fb6c04",
+      "tier_before": {
+        "pro": true
+      },
+      "parity": {
+        "status": "exact",
+        "combos_compared": 10000,
+        "worst_abs_return_delta": 0.0,
+        "worst_component": null,
+        "worst_pair": null,
+        "reference": "cpu",
+        "reference_threads": 4,
+        "identical_cells": 10000
+      },
+      "timings": {
+        "seconds": 0.23514625800000033,
+        "per_combo_us": 23.514625800000033,
+        "first_call_s": 0.24109198200000037,
+        "stats": {
+          "samples_s": [
+            0.2343058460000016,
+            0.2432794610000002,
+            0.2355849350000021,
+            0.23514625800000033,
+            0.2281563559999995,
+            0.23214824300000103,
+            0.25001152000000104
+          ],
+          "min_s": 0.2281563559999995,
+          "median_s": 0.23514625800000033,
+          "max_s": 0.25001152000000104,
+          "iqr_s": 0.011131217999999166,
+          "iqr_over_median": 0.047337423502606404
+        },
+        "noisy": false,
+        "reps": 7
+      },
+      "fallbacks": [],
+      "unstable_reps": 0,
+      "tier_after": {
+        "pro": true
+      },
+      "status": "exact",
+      "reason": null
+    },
+    {
+      "bars": 200000,
+      "combos": 150000,
+      "requested_combos": 150000,
+      "grid": {
+        "fast": 375,
+        "slow": 400
+      },
+      "data_digest": "41728ac4d4fb6c04",
+      "tier_before": {
+        "pro": true
+      },
+      "parity": {
+        "status": "exact",
+        "combos_compared": 150000,
+        "worst_abs_return_delta": 0.0,
+        "worst_component": null,
+        "worst_pair": null,
+        "reference": "cpu",
+        "reference_threads": 4,
+        "identical_cells": 150000
+      },
+      "timings": {
+        "seconds": 2.7098637550000007,
+        "per_combo_us": 18.06575836666667,
+        "first_call_s": 2.943592183,
+        "stats": {
+          "samples_s": [
+            2.692255051999993,
+            2.7573026289999945,
+            2.7376868129999963,
+            2.7064174349999917,
+            2.6953786579999957,
+            2.7098637550000007,
+            2.712016621999993
+          ],
+          "min_s": 2.692255051999993,
+          "median_s": 2.7098637550000007,
+          "max_s": 2.7573026289999945,
+          "iqr_s": 0.042308155000000625,
+          "iqr_over_median": 0.015612650238203808
+        },
+        "noisy": false,
+        "reps": 7
+      },
+      "fallbacks": [],
+      "unstable_reps": 0,
+      "tier_after": {
+        "pro": true
+      },
+      "status": "exact",
+      "reason": null
+    }
+  ],
+  "status": "exact",
+  "reason": null
+}

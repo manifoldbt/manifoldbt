@@ -1,0 +1,108 @@
+{
+ "schema_version": 3,
+ "day": "2025-08-13",
+ "window_s": null,
+ "tier": "bbo",
+ "family": "taker",
+ "workers": 4,
+ "pinned_cpus": null,
+ "grids": {
+  "12": {
+   "combos": 12,
+   "axes": {
+    "thr": [
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9,
+     0.95
+    ],
+    "qty": [
+     0.01,
+     0.02
+    ]
+   },
+   "engines": {
+    "hftbacktest": {
+     "serial": {
+      "setup_s": 4.496686211999986,
+      "sweep_s": 0.9820440409999946,
+      "workers": 1
+     },
+     "pool": {
+      "setup_s": 7.845355869999935,
+      "sweep_s": 0.49870795999993334,
+      "workers": 4
+     },
+     "pool_equals_serial": true,
+     "combos_per_s_pool": 24.062178594465596,
+     "combos_per_s_serial": 12.219411247361833,
+     "sample": [
+      {
+       "fills": 1198,
+       "volume": 23.94999999999958,
+       "position": -0.01,
+       "decisions": 1198,
+       "orders": 1198
+      },
+      {
+       "fills": 1006,
+       "volume": 20.109999999999662,
+       "position": -0.01,
+       "decisions": 1006,
+       "orders": 1006
+      },
+      {
+       "fills": 804,
+       "volume": 16.069999999999748,
+       "position": -0.01,
+       "decisions": 804,
+       "orders": 804
+      }
+     ]
+    },
+    "nautilus": {
+     "combos_run": 6,
+     "serial": {
+      "setup_s": 0.0,
+      "sweep_s": 71.06973041399999,
+      "workers": 1
+     },
+     "pool": {
+      "setup_s": 0.42940044300007685,
+      "sweep_s": 33.31058024499998,
+      "workers": 4
+     },
+     "pool_equals_serial": true,
+     "seconds_per_combo_serial": 11.844955069,
+     "combos_per_s_pool": 0.18012295060217745,
+     "projected_full_grid_pool_s": 66.62116048999997,
+     "sample": [
+      {
+       "fills": 1510,
+       "volume": 23.95,
+       "position": -0.009999999999999976,
+       "decisions": 1198,
+       "orders": 1198
+      },
+      {
+       "fills": 1000,
+       "volume": 16.07,
+       "position": -0.010000000000000005,
+       "decisions": 804,
+       "orders": 804
+      },
+      {
+       "fills": 447,
+       "volume": 7.2700000000000005,
+       "position": -0.01000000000000001,
+       "decisions": 364,
+       "orders": 364
+      }
+     ]
+    }
+   }
+  }
+ }
+}

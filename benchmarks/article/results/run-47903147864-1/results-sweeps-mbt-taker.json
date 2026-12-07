@@ -1,0 +1,52 @@
+{
+ "schema_version": 3,
+ "day": "2025-08-13",
+ "window_s": null,
+ "family": "taker",
+ "workers": 4,
+ "pinned_cpus": null,
+ "grids": {
+  "12": {
+   "full": {
+    "grid": 12,
+    "combos": 12,
+    "call": "full",
+    "workers": 4,
+    "wall_s": 0.426,
+    "combos_per_s": 28.169,
+    "results": 12,
+    "peak_rss_mb": 807.8,
+    "identity": [
+     {
+      "i": 0,
+      "qty": 0.01,
+      "thr": 0.5,
+      "trades": true,
+      "n_trades": 1198
+     },
+     {
+      "i": 3,
+      "qty": 0.01,
+      "thr": 0.8,
+      "trades": true,
+      "n_trades": 594
+     },
+     {
+      "i": 6,
+      "qty": 0.02,
+      "thr": 0.5,
+      "trades": true,
+      "n_trades": 1198
+     },
+     {
+      "i": 9,
+      "qty": 0.02,
+      "thr": 0.8,
+      "trades": true,
+      "n_trades": 594
+     }
+    ]
+   }
+  }
+ }
+}

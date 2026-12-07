@@ -1,0 +1,32 @@
+{
+ "run_id": "47903147864",
+ "run_attempt": "1",
+ "run_url": "https://github.com/manifoldbt/manifoldbt/actions/runs/47903147864",
+ "commit": "bb2d1303fb4e34a1360beaf3e5d957e49eb844b0",
+ "ref": "article/bench-2026-12",
+ "manifoldbt": "0.36.1",
+ "jobs": {
+  "bars": "success",
+  "bars-sweeps": "success",
+  "books": "success",
+  "orders": "success",
+  "book-sweeps": "success",
+  "gpu": "success"
+ },
+ "files": [
+  "results-bars-numba.json",
+  "results-bars-rust.json",
+  "results-bars-sweeps.json",
+  "results-books-2025-08-13.json",
+  "results-books-2025-08-23.json",
+  "results-gpu.json",
+  "results-orders-exact-replay.json",
+  "results-orders.json",
+  "results-sweeps-latency.json",
+  "results-sweeps-maker.json",
+  "results-sweeps-mbt-latency.json",
+  "results-sweeps-mbt-maker.json",
+  "results-sweeps-mbt-taker.json",
+  "results-sweeps-taker.json"
+ ]
+}

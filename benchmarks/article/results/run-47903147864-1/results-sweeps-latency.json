@@ -1,0 +1,113 @@
+{
+ "schema_version": 3,
+ "day": "2025-08-13",
+ "window_s": [
+  36000,
+  43200
+ ],
+ "tier": "l2",
+ "family": "latency",
+ "workers": 4,
+ "pinned_cpus": null,
+ "grids": {
+  "16": {
+   "combos": 16,
+   "axes": {
+    "clip": [
+     0.01
+    ],
+    "max_clips": [
+     3,
+     5
+    ],
+    "off_bid": [
+     0,
+     1
+    ],
+    "off_ask": [
+     0
+    ],
+    "lat_order_ms": [
+     0,
+     1,
+     5,
+     10
+    ]
+   },
+   "engines": {
+    "hftbacktest": {
+     "serial": {
+      "setup_s": 6.233224932999974,
+      "sweep_s": 1.6544522409999445,
+      "workers": 1
+     },
+     "pool": {
+      "setup_s": 10.285294478000083,
+      "sweep_s": 0.8695670629999768,
+      "workers": 4
+     },
+     "pool_equals_serial": true,
+     "combos_per_s_pool": 18.39996094700338,
+     "combos_per_s_serial": 9.670874506676398,
+     "sample": [
+      {
+       "posts": 5394,
+       "fills": 1219,
+       "volume": 12.189999999999785,
+       "position": 0.030000000000000006
+      },
+      {
+       "posts": 7367,
+       "fills": 1135,
+       "volume": 11.349999999999802,
+       "position": 0.030000000000000006
+      },
+      {
+       "posts": 8887,
+       "fills": 1517,
+       "volume": 15.169999999999721,
+       "position": 0.05000000000000001
+      }
+     ]
+    },
+    "nautilus": {
+     "combos_run": 8,
+     "serial": {
+      "setup_s": 0.0,
+      "sweep_s": 68.41772112499996,
+      "workers": 1
+     },
+     "pool": {
+      "setup_s": 0.24702098900002056,
+      "sweep_s": 32.173092311000005,
+      "workers": 4
+     },
+     "pool_equals_serial": true,
+     "seconds_per_combo_serial": 8.552215140624995,
+     "combos_per_s_pool": 0.24865499165166643,
+     "projected_full_grid_pool_s": 64.34618462200001,
+     "sample": [
+      {
+       "posts": 4745,
+       "fills": 1103,
+       "volume": 10.871674,
+       "position": 0.02542999999999996
+      },
+      {
+       "posts": 7887,
+       "fills": 1386,
+       "volume": 13.621028,
+       "position": 0.04607199999999995
+      },
+      {
+       "posts": 4812,
+       "fills": 1091,
+       "volume": 10.752538,
+       "position": 0.025857999999999957
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,473 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-07T21:12:50.267611+00:00",
+  "environment": {
+    "os": "Linux",
+    "os_release": "7.0.0-1020-azure",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logical_cores": 4,
+    "ram_gb": 16.8,
+    "python": "3.12.16",
+    "versions": {
+      "manifoldbt": "0.36.1",
+      "vectorbt": "1.2.2",
+      "raptorbt": "0.9.0",
+      "nautilus_trader": "1.231.0",
+      "numpy": "2.5.5",
+      "numba": "0.68.1",
+      "pandas": "3.1.2"
+    },
+    "runner": "GitHub Actions 1000001805",
+    "ci": true,
+    "run_url": "https://github.com/manifoldbt/manifoldbt/actions/runs/47903147864",
+    "commit": "bb2d1303fb4e34a1360beaf3e5d957e49eb844b0",
+    "pinned_cores": null,
+    "engines": [
+      "manifoldbt",
+      "vectorbt",
+      "nautilus_trader"
+    ],
+    "engine_max_bars": {
+      "nautilus_trader": 100000
+    },
+    "engine_max_sweep_combos": {
+      "nautilus_trader": 64
+    }
+  },
+  "reference": "manifoldbt",
+  "engines": [
+    "manifoldbt",
+    "vectorbt",
+    "nautilus_trader"
+  ],
+  "reps": 1,
+  "results": [
+    {
+      "workload": "sma_cross",
+      "title": "SMA 30/150 crossover, long-only, no cost",
+      "bars": 100000,
+      "data_digest": "f6e413e413e61a53",
+      "engines": [
+        "manifoldbt",
+        "vectorbt",
+        "nautilus_trader"
+      ],
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 2.037268131971359e-15,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 0.0
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.06552457977030235,
+              "final_equity": 106552.45797703024,
+              "round_trips": 451,
+              "fills": 902,
+              "total_fees": 0.0
+            },
+            "vectorbt": {
+              "total_return": 0.06552457977030426,
+              "final_equity": 106552.45797703044,
+              "round_trips": 451,
+              "fills": null,
+              "total_fees": 0.0
+            }
+          },
+          "note": ""
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "expected": "exact",
+          "publishable": true,
+          "diffs": {
+            "final_equity_vs_capital": 4.330242518335581e-11,
+            "round_trips_delta": 0,
+            "total_fees_vs_capital": 0.0
+          },
+          "metrics": {
+            "manifoldbt": {
+              "total_return": 0.06552457977030235,
+              "final_equity": 106552.45797703024,
+              "round_trips": 451,
+              "fills": 902,
+              "total_fees": 0.0
+            },
+            "nautilus_trader": {
+              "total_return": 0.06552457972699988,
+              "final_equity": 106552.4579727,
+              "round_trips": 451,
+              "fills": 902,
+              "total_fees": 0.0
+            }
+          },
+          "note": ""
+        }
+      },
+      "status": "exact",
+      "timings": {
+        "manifoldbt": {
+          "samples_s": [
+            0.004168796000001862
+          ],
+          "min_s": 0.004168796000001862,
+          "median_s": 0.004168796000001862,
+          "max_s": 0.004168796000001862,
+          "iqr_s": 0.0,
+          "iqr_over_median": 0.0
+        },
+        "vectorbt": {
+          "samples_s": [
+            0.13618813099999727
+          ],
+          "min_s": 0.13618813099999727,
+          "median_s": 0.13618813099999727,
+          "max_s": 0.13618813099999727,
+          "iqr_s": 0.0,
+          "iqr_over_median": 0.0
+        },
+        "nautilus_trader": {
+          "samples_s": [
+            4.458159906000006
+          ],
+          "min_s": 4.458159906000006,
+          "median_s": 4.458159906000006,
+          "max_s": 4.458159906000006,
+          "iqr_s": 0.0,
+          "iqr_over_median": 0.0
+        }
+      },
+      "speedup": {
+        "vectorbt": {
+          "median_of_ratios": 32.66845655194844,
+          "min": 32.66845655194844,
+          "max": 32.66845655194844
+        },
+        "nautilus_trader": {
+          "median_of_ratios": 1069.4118651999318,
+          "min": 1069.4118651999318,
+          "max": 1069.4118651999318
+        }
+      },
+      "noisy": false,
+      "cpu_over_wall": {
+        "manifoldbt": null,
+        "vectorbt": null,
+        "nautilus_trader": 1.0004127474201898
+      }
+    }
+  ],
+  "cold_start": null,
+  "memory": null,
+  "sweeps": [
+    {
+      "bars": 20000,
+      "combos": 5000,
+      "requested_combos": 5000,
+      "grid": {
+        "fast": 50,
+        "slow": 100
+      },
+      "data_digest": "0d360424244ea1ee",
+      "engines": [
+        "manifoldbt",
+        "vectorbt"
+      ],
+      "metrics": false,
+      "tier_before": {
+        "pro": true
+      },
+      "out_of_scope": {
+        "nautilus_trader": {
+          "status": "out of scope",
+          "reason": "NautilusTrader has no parameter-grid API, so a grid is a Python loop of full backtests, each one replaying every bar through the simulated exchange. Measured: 0.98 s per backtest at 20,000 bars (mean over 16 cells spread across this grid), which puts this grid of 5,000 combinations at about 82 minutes per call. Looped grids are held to 64 combinations, so that a point stays inside the time budget of the job. It is not run.",
+          "parity_scope": "anchor grid",
+          "anchor_seconds": 15.728
+        }
+      },
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "combos_compared": 5000,
+          "worst_abs_return_delta": 1.065987575987748e-15,
+          "worst_component": "return",
+          "worst_pair": [
+            23,
+            113
+          ]
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "combos_compared": 16,
+          "worst_abs_return_delta": 1.22973742300303e-10,
+          "worst_component": "return",
+          "worst_pair": [
+            5,
+            443
+          ],
+          "checked_at_combos": 16,
+          "scope": "anchor grid, not this grid"
+        }
+      },
+      "status": "exact",
+      "timings": {
+        "seconds": {
+          "manifoldbt": 0.2377060960000108,
+          "vectorbt": 10.779715474,
+          "nautilus_trader": null
+        },
+        "ratio": {
+          "vectorbt": 45.34892312563793
+        },
+        "reps": 5,
+        "per_combo_us": 47.54121920000216
+      },
+      "memory": {
+        "manifoldbt": 35.6,
+        "vectorbt": 3700.8,
+        "nautilus_trader": null
+      },
+      "memory_baseline_mb": 845.4,
+      "tier_after": {
+        "pro": true
+      }
+    },
+    {
+      "bars": 20000,
+      "combos": 20000,
+      "requested_combos": 20000,
+      "grid": {
+        "fast": 125,
+        "slow": 160
+      },
+      "data_digest": "0d360424244ea1ee",
+      "engines": [
+        "manifoldbt"
+      ],
+      "metrics": false,
+      "tier_before": {
+        "pro": true
+      },
+      "out_of_scope": {
+        "vectorbt": {
+          "status": "out of scope",
+          "reason": "vectorbt materialises the simulation per combination (measured: 1.57 MB per combination at 20k bars), so this grid would need tens of gigabytes. Running it would measure the swap file.",
+          "parity_scope": "anchor grid",
+          "anchor_seconds": 0.616
+        },
+        "nautilus_trader": {
+          "status": "out of scope",
+          "reason": "NautilusTrader has no parameter-grid API, so a grid is a Python loop of full backtests, each one replaying every bar through the simulated exchange. Measured: 1.14 s per backtest at 20,000 bars (mean over 16 cells spread across this grid), which puts this grid of 20,000 combinations at about 6.3 hours per call. Looped grids are held to 64 combinations, so that a point stays inside the time budget of the job. It is not run.",
+          "parity_scope": "anchor grid",
+          "anchor_seconds": 18.209
+        }
+      },
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "combos_compared": 250,
+          "worst_abs_return_delta": 2.9733160378242474e-15,
+          "worst_component": "return",
+          "worst_pair": [
+            11,
+            98
+          ],
+          "checked_at_combos": 250,
+          "scope": "anchor grid, not this grid"
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "combos_compared": 16,
+          "worst_abs_return_delta": 9.083811480792292e-11,
+          "worst_component": "return",
+          "worst_pair": [
+            5,
+            263
+          ],
+          "checked_at_combos": 16,
+          "scope": "anchor grid, not this grid"
+        }
+      },
+      "status": "exact",
+      "timings": {
+        "seconds": {
+          "manifoldbt": 0.9234110720000217,
+          "vectorbt": null,
+          "nautilus_trader": null
+        },
+        "ratio": {},
+        "reps": 5,
+        "per_combo_us": 46.170553600001085
+      },
+      "memory": {
+        "manifoldbt": 71.6,
+        "vectorbt": null,
+        "nautilus_trader": null
+      },
+      "memory_baseline_mb": 861.6,
+      "tier_after": {
+        "pro": true
+      }
+    },
+    {
+      "bars": 200000,
+      "combos": 10000,
+      "requested_combos": 10000,
+      "grid": {
+        "fast": 100,
+        "slow": 100
+      },
+      "data_digest": "41728ac4d4fb6c04",
+      "engines": [
+        "manifoldbt"
+      ],
+      "metrics": false,
+      "tier_before": {
+        "pro": true
+      },
+      "out_of_scope": {
+        "vectorbt": {
+          "status": "out of scope",
+          "reason": "vectorbt materialises the simulation per combination (measured: 1.57 MB per combination at 20k bars), so this grid would need tens of gigabytes. Running it would measure the swap file.",
+          "parity_scope": "anchor grid",
+          "anchor_seconds": 9.67
+        },
+        "nautilus_trader": {
+          "status": "out of scope",
+          "reason": "NautilusTrader has no parameter-grid API, so a grid is a Python loop of full backtests, each one replaying every bar through the simulated exchange. Measured: 10.92 s per backtest at 200,000 bars (mean over 16 cells spread across this grid), which puts this grid of 10,000 combinations at about 30.3 hours per call. Looped grids are held to 64 combinations, so that a point stays inside the time budget of the job. It is not run.",
+          "parity_scope": "anchor grid",
+          "anchor_seconds": 174.642
+        }
+      },
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "combos_compared": 250,
+          "worst_abs_return_delta": 1.2051123987610879e-14,
+          "worst_component": "return",
+          "worst_pair": [
+            13,
+            103
+          ],
+          "checked_at_combos": 250,
+          "scope": "anchor grid, not this grid"
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "combos_compared": 16,
+          "worst_abs_return_delta": 3.4502534163038945e-10,
+          "worst_component": "return",
+          "worst_pair": [
+            5,
+            708
+          ],
+          "checked_at_combos": 16,
+          "scope": "anchor grid, not this grid"
+        }
+      },
+      "status": "exact",
+      "timings": {
+        "seconds": {
+          "manifoldbt": 3.6523010000000227,
+          "vectorbt": null,
+          "nautilus_trader": null
+        },
+        "ratio": {},
+        "reps": 5,
+        "per_combo_us": 365.23010000000227
+      },
+      "memory": {
+        "manifoldbt": 322.8,
+        "vectorbt": null,
+        "nautilus_trader": null
+      },
+      "memory_baseline_mb": 993.2,
+      "tier_after": {
+        "pro": true
+      }
+    },
+    {
+      "bars": 200000,
+      "combos": 150000,
+      "requested_combos": 150000,
+      "grid": {
+        "fast": 375,
+        "slow": 400
+      },
+      "data_digest": "41728ac4d4fb6c04",
+      "engines": [
+        "manifoldbt"
+      ],
+      "metrics": false,
+      "tier_before": {
+        "pro": true
+      },
+      "out_of_scope": {
+        "vectorbt": {
+          "status": "out of scope",
+          "reason": "vectorbt materialises the simulation per combination (measured: 1.57 MB per combination at 20k bars), so this grid would need tens of gigabytes. Running it would measure the swap file.",
+          "parity_scope": "anchor grid",
+          "anchor_seconds": 9.326
+        },
+        "nautilus_trader": {
+          "status": "out of scope",
+          "reason": "NautilusTrader has no parameter-grid API, so a grid is a Python loop of full backtests, each one replaying every bar through the simulated exchange. Measured: 18.96 s per backtest at 200,000 bars (mean over 16 cells spread across this grid), which puts this grid of 150,000 combinations at about 790.2 hours per call. Looped grids are held to 64 combinations, so that a point stays inside the time budget of the job. It is not run.",
+          "parity_scope": "anchor grid",
+          "anchor_seconds": 303.425
+        }
+      },
+      "parity": {
+        "vectorbt": {
+          "status": "exact",
+          "combos_compared": 250,
+          "worst_abs_return_delta": 1.2051123987610879e-14,
+          "worst_component": "return",
+          "worst_pair": [
+            13,
+            103
+          ],
+          "checked_at_combos": 250,
+          "scope": "anchor grid, not this grid"
+        },
+        "nautilus_trader": {
+          "status": "exact",
+          "combos_compared": 16,
+          "worst_abs_return_delta": 2.2606871930008765e-10,
+          "worst_component": "return",
+          "worst_pair": [
+            5,
+            1428
+          ],
+          "checked_at_combos": 16,
+          "scope": "anchor grid, not this grid"
+        }
+      },
+      "status": "exact",
+      "timings": {
+        "seconds": {
+          "manifoldbt": 75.68034673800003,
+          "vectorbt": null,
+          "nautilus_trader": null
+        },
+        "ratio": {},
+        "reps": 5,
+        "per_combo_us": 504.5356449200002
+      },
+      "memory": {
+        "manifoldbt": 730.4,
+        "vectorbt": null,
+        "nautilus_trader": null
+      },
+      "memory_baseline_mb": 1004.5,
+      "tier_after": {
+        "pro": true
+      }
+    }
+  ],
+  "sweep_reps": 5
+}

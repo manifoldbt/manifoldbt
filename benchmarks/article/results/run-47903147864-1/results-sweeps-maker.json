@@ -1,0 +1,405 @@
+{
+ "schema_version": 3,
+ "day": "2025-08-13",
+ "window_s": [
+  36000,
+  43200
+ ],
+ "tier": "l2",
+ "family": "maker",
+ "workers": 4,
+ "pinned_cpus": null,
+ "grids": {
+  "4": {
+   "combos": 4,
+   "axes": {
+    "clip": [
+     0.01,
+     0.02
+    ],
+    "max_clips": [
+     3,
+     5
+    ],
+    "off_bid": [
+     0
+    ],
+    "off_ask": [
+     0
+    ]
+   },
+   "engines": {
+    "hftbacktest": {
+     "serial": {
+      "setup_s": 6.674086588999998,
+      "sweep_s": 0.4120734139999911,
+      "workers": 1
+     },
+     "pool": {
+      "setup_s": 10.754819631999993,
+      "sweep_s": 0.24832662500000424,
+      "workers": 4
+     },
+     "pool_equals_serial": true,
+     "combos_per_s_pool": 16.107817677624908,
+     "combos_per_s_serial": 9.70700817888748,
+     "sample": [
+      {
+       "posts": 5370,
+       "fills": 1219,
+       "volume": 12.189999999999785,
+       "position": 0.030000000000000006
+      },
+      {
+       "posts": 8807,
+       "fills": 1521,
+       "volume": 15.20999999999972,
+       "position": 0.05000000000000001
+      },
+      {
+       "posts": 5370,
+       "fills": 1219,
+       "volume": 24.37999999999957,
+       "position": 0.06000000000000001
+      }
+     ]
+    },
+    "nautilus": {
+     "combos_run": 4,
+     "serial": {
+      "setup_s": 0.0,
+      "sweep_s": 35.307557293,
+      "workers": 1
+     },
+     "pool": {
+      "setup_s": 0.2511677169999871,
+      "sweep_s": 16.09973509599999,
+      "workers": 4
+     },
+     "pool_equals_serial": true,
+     "seconds_per_combo_serial": 8.82688932325,
+     "combos_per_s_pool": 0.2484512929031862,
+     "projected_full_grid_pool_s": 16.09973509599999,
+     "sample": [
+      {
+       "posts": 4832,
+       "fills": 1094,
+       "volume": 10.791653,
+       "position": 0.02544699999999997
+      },
+      {
+       "posts": 8023,
+       "fills": 1354,
+       "volume": 13.329441,
+       "position": 0.04587299999999995
+      },
+      {
+       "posts": 4878,
+       "fills": 1093,
+       "volume": 21.367966000000003,
+       "position": 0.05344400000000001
+      }
+     ]
+    }
+   }
+  },
+  "16": {
+   "combos": 16,
+   "axes": {
+    "clip": [
+     0.005,
+     0.01,
+     0.02,
+     0.03
+    ],
+    "max_clips": [
+     3,
+     5
+    ],
+    "off_bid": [
+     0,
+     1
+    ],
+    "off_ask": [
+     0
+    ]
+   },
+   "engines": {
+    "hftbacktest": {
+     "serial": {
+      "setup_s": 0.1748627980000208,
+      "sweep_s": 1.6206765159999748,
+      "workers": 1
+     },
+     "pool": {
+      "setup_s": 10.532988853999996,
+      "sweep_s": 0.7570054189999951,
+      "workers": 4
+     },
+     "pool_equals_serial": true,
+     "combos_per_s_pool": 21.135912106330778,
+     "combos_per_s_serial": 9.87242046271512,
+     "sample": [
+      {
+       "posts": 5370,
+       "fills": 1219,
+       "volume": 6.094999999999892,
+       "position": 0.015000000000000003
+      },
+      {
+       "posts": 7296,
+       "fills": 1139,
+       "volume": 5.694999999999901,
+       "position": 0.015000000000000003
+      },
+      {
+       "posts": 8807,
+       "fills": 1521,
+       "volume": 7.60499999999986,
+       "position": 0.025000000000000005
+      }
+     ]
+    },
+    "nautilus": {
+     "combos_run": 8,
+     "serial": {
+      "setup_s": 0.0,
+      "sweep_s": 67.96590563999999,
+      "workers": 1
+     },
+     "pool": {
+      "setup_s": 0.25178033500003494,
+      "sweep_s": 32.199887131000025,
+      "workers": 4
+     },
+     "pool_equals_serial": true,
+     "seconds_per_combo_serial": 8.495738204999999,
+     "combos_per_s_pool": 0.24844807584117595,
+     "projected_full_grid_pool_s": 64.39977426200005,
+     "sample": [
+      {
+       "posts": 4809,
+       "fills": 1096,
+       "volume": 5.438165000000001,
+       "position": 0.013054999999999999
+      },
+      {
+       "posts": 7883,
+       "fills": 1358,
+       "volume": 6.724183,
+       "position": 0.02382499999999995
+      },
+      {
+       "posts": 4832,
+       "fills": 1094,
+       "volume": 10.791653,
+       "position": 0.02544699999999997
+      }
+     ]
+    }
+   }
+  },
+  "64": {
+   "combos": 64,
+   "axes": {
+    "clip": [
+     0.005,
+     0.01,
+     0.02,
+     0.03
+    ],
+    "max_clips": [
+     2,
+     3,
+     5,
+     8
+    ],
+    "off_bid": [
+     0,
+     1
+    ],
+    "off_ask": [
+     0,
+     1
+    ]
+   },
+   "engines": {
+    "hftbacktest": {
+     "serial": {
+      "setup_s": 0.1861727649999807,
+      "sweep_s": 6.58444414600001,
+      "workers": 1
+     },
+     "pool": {
+      "setup_s": 10.805832585000019,
+      "sweep_s": 2.71250564799999,
+      "workers": 4
+     },
+     "pool_equals_serial": true,
+     "combos_per_s_pool": 23.594420917497104,
+     "combos_per_s_serial": 9.719878942078873,
+     "sample": [
+      {
+       "posts": 3990,
+       "fills": 984,
+       "volume": 4.919999999999917,
+       "position": 0.009999999999999998
+      },
+      {
+       "posts": 5583,
+       "fills": 930,
+       "volume": 4.649999999999923,
+       "position": 0.01
+      },
+      {
+       "posts": 5935,
+       "fills": 946,
+       "volume": 4.729999999999921,
+       "position": 0.010000000000000002
+      }
+     ]
+    },
+    "nautilus": {
+     "combos_run": 8,
+     "serial": {
+      "setup_s": 0.0,
+      "sweep_s": 67.47148338800002,
+      "workers": 1
+     },
+     "pool": {
+      "setup_s": 0.25560276300001306,
+      "sweep_s": 31.705414367000003,
+      "workers": 4
+     },
+     "pool_equals_serial": true,
+     "seconds_per_combo_serial": 8.433935423500003,
+     "combos_per_s_pool": 0.2523228338036374,
+     "projected_full_grid_pool_s": 253.64331493600002,
+     "sample": [
+      {
+       "posts": 3400,
+       "fills": 867,
+       "volume": 4.313965,
+       "position": 0.010084999999999997
+      },
+      {
+       "posts": 7883,
+       "fills": 1358,
+       "volume": 6.724183,
+       "position": 0.02382499999999995
+      },
+      {
+       "posts": 3401,
+       "fills": 869,
+       "volume": 8.614205,
+       "position": 0.020907000000000002
+      }
+     ]
+    }
+   }
+  },
+  "256": {
+   "combos": 256,
+   "axes": {
+    "clip": [
+     0.005,
+     0.01,
+     0.02,
+     0.03
+    ],
+    "max_clips": [
+     2,
+     3,
+     5,
+     8
+    ],
+    "off_bid": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "off_ask": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "engines": {
+    "hftbacktest": {
+     "serial": {
+      "setup_s": 0.18309440999996696,
+      "sweep_s": 26.811539401000005,
+      "workers": 1
+     },
+     "pool": {
+      "setup_s": 10.259036055000024,
+      "sweep_s": 10.863701891999995,
+      "workers": 4
+     },
+     "pool_equals_serial": true,
+     "combos_per_s_pool": 23.564711416512434,
+     "combos_per_s_serial": 9.54812762412485,
+     "sample": [
+      {
+       "posts": 3990,
+       "fills": 984,
+       "volume": 4.919999999999917,
+       "position": 0.009999999999999998
+      },
+      {
+       "posts": 5583,
+       "fills": 930,
+       "volume": 4.649999999999923,
+       "position": 0.01
+      },
+      {
+       "posts": 7840,
+       "fills": 900,
+       "volume": 4.499999999999926,
+       "position": 0.009999999999999998
+      }
+     ]
+    },
+    "nautilus": {
+     "combos_run": 8,
+     "serial": {
+      "setup_s": 0.0,
+      "sweep_s": 66.80049519099992,
+      "workers": 1
+     },
+     "pool": {
+      "setup_s": 0.2318456809999816,
+      "sweep_s": 31.181736312999988,
+      "workers": 4
+     },
+     "pool_equals_serial": true,
+     "seconds_per_combo_serial": 8.35006189887499,
+     "combos_per_s_pool": 0.25656044037113857,
+     "projected_full_grid_pool_s": 997.8155620159996,
+     "sample": [
+      {
+       "posts": 3400,
+       "fills": 867,
+       "volume": 4.313965,
+       "position": 0.010084999999999997
+      },
+      {
+       "posts": 7883,
+       "fills": 1358,
+       "volume": 6.724183,
+       "position": 0.02382499999999995
+      },
+      {
+       "posts": 3401,
+       "fills": 869,
+       "volume": 8.614205,
+       "position": 0.020907000000000002
+      }
+     ]
+    }
+   }
+  }
+ }
+}
