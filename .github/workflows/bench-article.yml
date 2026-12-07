@@ -10,7 +10,10 @@
 # What it adds to the published runs:
 #   - vectorbt at its current release, timed twice: with its optional Rust
 #     backend installed, and without it (numba only);
-#   - NautilusTrader on a 1,000,000-bar series, ten times its usual ceiling;
+#   - manifoldbt licensed in the bar jobs as well, so its single backtests run
+#     the full path (equity curve at bar resolution, no Community wait);
+#   - three strategy workloads beside the crossovers: a pairs z-score, a
+#     cross-sectional long/short book and a Kalman trend;
 #   - the order-book workloads on both pinned days rather than one;
 #   - the GPU sweeps in the same run as the CPU sweeps they are read against.
 
@@ -87,6 +90,15 @@ jobs:
                 "| engine setting:", vbt.settings["engine"],
                 "| vectorbt_rust importable:", importlib.util.find_spec("vectorbt_rust") is not None)
           EOF
+      # Licensed, as in the sweep job: a written comparison times the engine as
+      # its users run it, with the equity curve at bar resolution and without
+      # the Community tier's wait between backtests.
+      - name: Activate the benchmark licence
+        env:
+          MANIFOLDBT_CI_LICENSE: ${{ secrets.MANIFOLDBT_CI_LICENSE }}
+        shell: bash
+        working-directory: benchmarks/vs_vectorbt
+        run: python ci_activate.py
       - name: Run the benchmark
         shell: bash
         working-directory: benchmarks/vs_vectorbt
@@ -114,60 +126,6 @@ jobs:
         with:
           name: article-bars-${{ matrix.backend }}
           path: benchmarks/vs_vectorbt/results-bars-*.json
-          if-no-files-found: warn
-
-  # ------------------------------------------------------------------------ #
-  # Bars: NautilusTrader on a longer series
-  # ------------------------------------------------------------------------ #
-  # Its usual ceiling of 100,000 bars is a time budget, not a verdict. Here it
-  # gets a job of its own on 1,000,000 bars, three workloads, three repetitions:
-  # one call costs tens of seconds, so this is what fits.
-  bars-nautilus-long:
-    name: bars, NautilusTrader at 1,000,000
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install the engines from PyPI
-        shell: bash
-        run: |
-          set -e
-          python -m pip install --upgrade pip
-          pip install "manifoldbt==${MANIFOLDBT_VERSION}"
-          pip install -r benchmarks/vs_vectorbt/requirements-lock.txt
-          pip install --no-deps -r benchmarks/vs_vectorbt/requirements-nautilus.txt
-      - name: Run the benchmark
-        shell: bash
-        working-directory: benchmarks/vs_vectorbt
-        run: |
-          python bench.py \
-            --engines nautilus_trader \
-            --workloads sma_cross sma_cross_metrics ema_rsi_fees \
-            --bars 1000000 \
-            --engine-max-bars nautilus_trader=1000000 \
-            --reps 3 \
-            --cold-start-reps 0 \
-            --memory-bars 0 \
-            --out "results-bars-nautilus-long.json"
-      - name: Render the report
-        if: always()
-        shell: bash
-        working-directory: benchmarks/vs_vectorbt
-        run: |
-          if [ -f results-bars-nautilus-long.json ]; then
-            python report.py results-bars-nautilus-long.json
-          else
-            echo "no result file: the benchmark did not get far enough to write one"
-          fi
-      - name: Upload the raw result
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: article-bars-nautilus-long
-          path: benchmarks/vs_vectorbt/results-bars-nautilus-long.json
           if-no-files-found: warn
 
   # ------------------------------------------------------------------------ #
@@ -486,7 +444,7 @@ jobs:
     name: keep the results
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [bars, bars-nautilus-long, bars-sweeps, books, orders, book-sweeps, gpu]
+    needs: [bars, bars-sweeps, books, orders, book-sweeps, gpu]
     # Whatever came back is kept, with the conclusion of every job beside it: a
     # snapshot with one job missing says so instead of disappearing.
     if: always()
@@ -505,7 +463,7 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           set -e
-          dest="benchmarks/article/results/run-${GITHUB_RUN_ID}"
+          dest="benchmarks/article/results/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           mkdir -p "$dest"
           cp artifacts/*.json "$dest"/ 2>/dev/null || echo "no result file came back"
           python3 - "$dest" <<'EOF'
@@ -530,6 +488,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$dest"
-          git commit -m "bench: keep the results of run ${GITHUB_RUN_ID} [skip ci]"
+          git commit -m "bench: keep the results of run ${GITHUB_RUN_ID}, attempt ${GITHUB_RUN_ATTEMPT} [skip ci]"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
