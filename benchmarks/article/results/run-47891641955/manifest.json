@@ -1,0 +1,18 @@
+{
+ "run_id": "47891641955",
+ "run_attempt": "1",
+ "run_url": "https://github.com/manifoldbt/manifoldbt/actions/runs/47891641955",
+ "commit": "430a51fd74402016265d813b1a2c9886557f4ace",
+ "ref": "article/bench-2026-12",
+ "manifoldbt": "0.36.1",
+ "jobs": {
+  "bars": "cancelled",
+  "bars-nautilus-long": "cancelled",
+  "bars-sweeps": "cancelled",
+  "books": "cancelled",
+  "orders": "cancelled",
+  "book-sweeps": "cancelled",
+  "gpu": "cancelled"
+ },
+ "files": []
+}
