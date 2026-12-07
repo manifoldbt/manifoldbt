@@ -92,6 +92,8 @@ that still differs is how the re-entry is sized, which is why the workload is
 from __future__ import annotations
 
 import importlib.metadata as md
+import math
+from collections import deque
 from decimal import Decimal
 from typing import Any, Callable, Dict, List
 
@@ -101,6 +103,7 @@ from nautilus_trader.backtest.models import FillModel
 from nautilus_trader.config import BacktestEngineConfig, LoggingConfig
 from nautilus_trader.indicators import (
     ExponentialMovingAverage,
+    RateOfChange,
     RelativeStrengthIndex,
     SimpleMovingAverage,
 )
@@ -328,12 +331,246 @@ class _Bench(Strategy):
         self.round_trips += 1
 
 
+# --------------------------------------------------------------------------- #
+# The target-position workloads: a pair, a ranked book, a filtered level
+# --------------------------------------------------------------------------- #
+BOOK_WORKLOADS = ("pairs_zscore", "xs_reversal", "kalman_trend")
+
+_MINUTE_NS = 60_000_000_000
+
+
+class _BookLeg:
+    """One instrument of a book: its last close and the units it holds."""
+
+    __slots__ = ("instrument", "bar_type", "close", "position", "roc")
+
+    def __init__(self, instrument, bar_type, roc=None):
+        self.instrument = instrument
+        self.bar_type = bar_type
+        self.close = 0.0
+        self.position = 0.0
+        self.roc = roc
+
+
+class _Book(Strategy):
+    """Strategies that decide a signed target, in units, for each instrument.
+
+    The three of them are written the way the reference states them, as a target
+    position per bar, and the order is the difference with what is held: a market
+    order for that quantity, so a position that changes side is one order, as it
+    is one fill on the reference and one order in vectorbt.
+
+    With several instruments the engine hands over one bar per instrument, in
+    turn, for the same timestamp. A signal made of several prices can only be
+    computed once the last of them has arrived, so the callback stores each
+    close and decides on the last bar of the timestamp. By then the simulated
+    exchange has moved every instrument to its close, and each order fills at
+    the close of its own instrument, on the signal bar.
+
+    What each workload was given:
+
+    ``kalman_trend``
+        Nautilus has no Kalman filter among its indicators, so the recursion
+        runs in the callback: the reference's, from the same initial state (the
+        first close, a variance of 1, and an update on the first bar too).
+    ``pairs_zscore``
+        Nautilus has no rolling regression, and no indicator fed by two
+        instruments. The windows are kept in the callback as running sums, one
+        addition and one subtraction per bar, which is what a strategy written
+        for an event loop does. The log prices are taken relative to the first
+        bar before they are summed: the regression does not see the shift, and
+        the sums of squares keep their digits.
+    ``xs_reversal``
+        The trailing return is Nautilus's own ``RateOfChange``, one per
+        instrument, updated by the engine before ``on_bar``. Its ``period``
+        counts the prices in the window, so a return over ``n`` bars is a period
+        of ``n + 1`` (checked: with 3, the value on the third price is the
+        return from the first). The ranking is a sort, on the rebalance bar only.
+    """
+
+    def __init__(self, legs: List[_BookLeg], p: Dict[str, Any], key: str) -> None:
+        super().__init__(_StratConfig())
+        self._order = legs
+        self._legs = {leg.bar_type: leg for leg in legs}
+        self._p = p
+        self._decide = {
+            "pairs_zscore": self._pairs,
+            "xs_reversal": self._ranked,
+            "kalman_trend": self._kalman,
+        }[key]
+        self.fills = 0
+        self.round_trips = 0
+        self.fees = 0.0
+        self.journal = None
+        self._clear()
+
+    def _clear(self):
+        self._arrived = 0
+        self._ts = None
+        for leg in self._order:
+            leg.close = 0.0
+            leg.position = 0.0
+            if leg.roc is not None:
+                leg.roc.reset()
+        # kalman_trend
+        self._level = None
+        self._variance = 1.0
+        # pairs_zscore
+        self._origin = None
+        self._xs: deque = deque()
+        self._ys: deque = deque()
+        self._sum_x = self._sum_y = self._sum_xx = self._sum_xy = 0.0
+        self._spreads: deque = deque()
+        self._sum_s = self._sum_ss = 0.0
+        self._state = 0.0
+
+    # -- lifecycle ---------------------------------------------------------
+    def on_start(self):
+        for leg in self._order:
+            if leg.roc is not None:
+                self.register_indicator_for_bars(leg.bar_type, leg.roc)
+            self.subscribe_bars(leg.bar_type)
+
+    def on_reset(self):
+        self._clear()
+        self.fills = 0
+        self.round_trips = 0
+        self.fees = 0.0
+
+    # -- one timestamp -----------------------------------------------------
+    def on_bar(self, bar):
+        leg = self._legs[bar.bar_type]
+        leg.close = bar.close.as_double()
+        if self._arrived == 0:
+            self._ts = bar.ts_event
+        elif bar.ts_event != self._ts:
+            # The decision below reads every close of one timestamp. If the
+            # engine ever interleaved two timestamps, it would read a mix.
+            raise RuntimeError("bars of two timestamps arrived interleaved")
+        self._arrived += 1
+        if self._arrived < len(self._order):
+            return
+        self._arrived = 0
+        self._decide(bar)
+
+    def _target(self, leg: _BookLeg, units: float) -> None:
+        delta = units - leg.position
+        if delta == 0.0:
+            return
+        side = OrderSide.BUY if delta > 0.0 else OrderSide.SELL
+        self.submit_order(self.order_factory.market(
+            leg.instrument.id, side, leg.instrument.make_qty(abs(delta))))
+        leg.position = units
+
+    # -- the three rules ---------------------------------------------------
+    def _kalman(self, bar):
+        p = self._p
+        leg = self._order[0]
+        close = leg.close
+        if self._level is None:
+            self._level = close
+        predicted = self._variance + p["q"]
+        gain = predicted / (predicted + p["r"])
+        self._level = self._level + gain * (close - self._level)
+        self._variance = (1.0 - gain) * predicted
+
+        margin = p["margin_bps"] / 10_000.0
+        if close > self._level * (1.0 + margin):
+            self._target(leg, p["units"])
+        elif close < self._level * (1.0 - margin):
+            self._target(leg, -p["units"])
+        else:
+            self._target(leg, 0.0)
+
+    def _pairs(self, bar):
+        p = self._p
+        leg_x, leg_y = self._order
+        if self._origin is None:
+            self._origin = (math.log(leg_x.close), math.log(leg_y.close))
+        x = math.log(leg_x.close) - self._origin[0]
+        y = math.log(leg_y.close) - self._origin[1]
+
+        window = p["beta_window"]
+        self._xs.append(x)
+        self._ys.append(y)
+        self._sum_x += x
+        self._sum_y += y
+        self._sum_xx += x * x
+        self._sum_xy += x * y
+        if len(self._xs) > window:
+            old_x, old_y = self._xs.popleft(), self._ys.popleft()
+            self._sum_x -= old_x
+            self._sum_y -= old_y
+            self._sum_xx -= old_x * old_x
+            self._sum_xy -= old_x * old_y
+        if len(self._xs) < window:
+            return
+        mean_x = self._sum_x / window
+        mean_y = self._sum_y / window
+        # cov(y, x) / var(x): the factor 1/(n-1) is on both sides.
+        beta = ((self._sum_xy - self._sum_x * mean_y)
+                / (self._sum_xx - self._sum_x * mean_x))
+        spread = (y - mean_y) - beta * (x - mean_x)
+
+        z_window = p["z_window"]
+        self._spreads.append(spread)
+        self._sum_s += spread
+        self._sum_ss += spread * spread
+        if len(self._spreads) > z_window:
+            old = self._spreads.popleft()
+            self._sum_s -= old
+            self._sum_ss -= old * old
+        if len(self._spreads) < z_window:
+            return
+        mean = self._sum_s / z_window
+        variance = self._sum_ss / z_window - mean * mean      # population
+        if variance <= 0.0:
+            return
+        z = (spread - mean) / math.sqrt(variance)
+
+        if z >= p["entry"]:
+            self._state = -1.0
+        elif z <= -p["entry"]:
+            self._state = 1.0
+        elif abs(z) <= p["exit"]:
+            self._state = 0.0
+        # Between the bands the state is left where it is.
+        self._target(leg_x, -p["units_x"] * self._state)
+        self._target(leg_y, p["units_y"] * self._state)
+
+    def _ranked(self, bar):
+        p = self._p
+        if (bar.ts_event // _MINUTE_NS) % 60 != p["rebalance_minute"]:
+            return
+        if not all(leg.roc.initialized for leg in self._order):
+            return
+        ranked = sorted(self._order, key=lambda leg: leg.roc.value)
+        legs, units = p["legs"], p["units"]
+        book = {id(leg): 0.0 for leg in self._order}
+        for leg in ranked[:legs]:
+            book[id(leg)] = units
+        for leg in ranked[-legs:]:
+            book[id(leg)] = -units
+        for leg in self._order:
+            self._target(leg, book[id(leg)])
+
+    # -- accounting --------------------------------------------------------
+    def on_order_filled(self, event):
+        self.fills += 1
+        self.fees += event.commission.as_double()
+
+    def on_position_closed(self, event):
+        self.round_trips += 1
+
+
 def _bar_type(symbol: str) -> BarType:
     return BarType.from_str("{}.{}-1-MINUTE-LAST-EXTERNAL".format(symbol, VENUE.value))
 
 
 def _frames(key: str, df) -> Dict[str, Any]:
     """Symbol -> frame. The universe is the reference's: same generator, same seed."""
+    if "data" in WORKLOADS[key].params:
+        return data_mod.workload_frames(WORKLOADS[key].params, df)
     assets = int(WORKLOADS[key].params.get("assets", 1))
     if assets > 1:
         return {"A%d" % sid: frame for sid, frame in data_mod.make_universe(len(df), assets).items()}
@@ -374,7 +611,11 @@ def _build(key: str, df):
         bar_type = _bar_type(symbol)
         bars.append((instrument, BarDataWrangler(bar_type, instrument).process(
             _wrangler_frame(frame))))
-        legs.append(_Leg(instrument, bar_type, p, kind))
+        if key in BOOK_WORKLOADS:
+            roc = RateOfChange(p["lookback"] + 1) if key == "xs_reversal" else None
+            legs.append(_BookLeg(instrument, bar_type, roc))
+        else:
+            legs.append(_Leg(instrument, bar_type, p, kind))
 
     engine = BacktestEngine(config=BacktestEngineConfig(
         # Errors only: at INFO every order event is formatted and written, which
@@ -395,7 +636,7 @@ def _build(key: str, df):
         engine.add_instrument(instrument)
         engine.add_data(leg_bars)
 
-    strategy = _Bench(legs, p, kind)
+    strategy = _Book(legs, p, key) if key in BOOK_WORKLOADS else _Bench(legs, p, kind)
     engine.add_strategy(strategy)
     return engine, strategy
 

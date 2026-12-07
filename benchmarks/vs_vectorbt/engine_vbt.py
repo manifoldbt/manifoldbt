@@ -30,6 +30,7 @@ from typing import Any, Callable, Dict
 import numpy as np
 import pandas as pd
 import vectorbt as vbt
+from numba import njit
 
 import data as data_mod
 from vectorbt.portfolio.enums import StopExitPrice
@@ -111,12 +112,19 @@ def prepare(key: str, df, workdir: str | None = None) -> Callable[[], Dict[str, 
     open_ = pd.Series(df["open"].to_numpy(dtype=np.float64), index=index)
     high = pd.Series(df["high"].to_numpy(dtype=np.float64), index=index)
     low = pd.Series(df["low"].to_numpy(dtype=np.float64), index=index)
+    fees = float(p.get("fee_bps", 0.0)) / 10_000.0
+
+    if key == "kalman_trend":
+        return _prepare_kalman(p, close, fees)
+    if key == "pairs_zscore":
+        return _prepare_pairs(p, df, index, fees)
+    if key == "xs_reversal":
+        return _prepare_xs(p, df, index, fees)
 
     if "units" in p:
         size, size_type = p["units"], "amount"
     else:
         size, size_type = p["alloc"], "percent"
-    fees = float(p.get("fee_bps", 0.0)) / 10_000.0
     slippage = float(p.get("slippage_bps", 0.0)) / 10_000.0
     wants_metrics = bool(p.get("metrics"))
     assets = int(p.get("assets", 1))
@@ -197,6 +205,162 @@ def prepare(key: str, df, workdir: str | None = None) -> Callable[[], Dict[str, 
         if wants_metrics:
             out.update(_summary(portfolio))
         return out
+
+    return run
+
+
+def _headline(portfolio) -> Dict[str, Any]:
+    """What the gate reads, off a portfolio that is one book."""
+    total_return = float(portfolio.total_return())
+    trades = portfolio.trades
+    return {
+        "total_return": total_return,
+        "final_equity": CAPITAL * (1.0 + total_return),
+        "round_trips": int(trades.closed.count()),
+        "fills": None,  # vectorbt books round-trips, not individual fills
+        "total_fees": float(trades.records["entry_fees"].sum()
+                            + trades.records["exit_fees"].sum()),
+    }
+
+
+@njit
+def _kalman_level_nb(close: np.ndarray, q: float, r: float) -> np.ndarray:
+    """A scalar Kalman filter of the close, on the reference's exact recursion.
+
+    Local level, fixed process noise ``q`` and measurement noise ``r``. The
+    state starts on the first close with a variance of 1, and the update runs
+    on the first bar as on every other (it leaves the level on the first close
+    and shrinks the variance), which is what ``manifoldbt.indicators.kalman``
+    does: checked bar by bar, the two series are bit-identical.
+
+    A recursion has no vectorised spelling, so this is the loop a vectorbt user
+    writes, compiled with numba like vectorbt's own kernels. Its compilation
+    lands in the warmup call, with theirs.
+    """
+    out = np.empty_like(close)
+    level = close[0]
+    variance = 1.0
+    for i in range(close.shape[0]):
+        predicted = variance + q
+        gain = predicted / (predicted + r)
+        level = level + gain * (close[i] - level)
+        variance = (1.0 - gain) * predicted
+        out[i] = level
+    return out
+
+
+def _prepare_kalman(p, close: pd.Series, fees: float) -> Callable[[], Dict[str, Any]]:
+    values = close.to_numpy()
+    upper = 1.0 + p["margin_bps"] / 10_000.0
+    lower = 1.0 - p["margin_bps"] / 10_000.0
+
+    def run() -> Dict[str, Any]:
+        level = _kalman_level_nb(values, p["q"], p["r"])
+        long = values > level * upper
+        short = values < level * lower
+        # Levels again: long while the close is above the band, short while it
+        # is below, flat in between. A bar that goes from one side of the band
+        # to the other is one order that reverses the position, on both sides.
+        portfolio = vbt.Portfolio.from_signals(
+            close, entries=long, exits=~long, short_entries=short, short_exits=~short,
+            init_cash=CAPITAL, size=p["units"], size_type="amount", fees=fees,
+            accumulate=False, freq=FREQ,
+        )
+        return _headline(portfolio)
+
+    return run
+
+
+def _prepare_pairs(p, df, index, fees: float) -> Callable[[], Dict[str, Any]]:
+    frames = data_mod.workload_frames(p, df)
+    closes = pd.DataFrame(
+        {symbol: frame["close"].to_numpy(dtype=np.float64) for symbol, frame in frames.items()},
+        index=index,
+    )
+    window, z_window = p["beta_window"], p["z_window"]
+    entry, exit_ = p["entry"], p["exit"]
+    # One row, one size per column: PAIRX then PAIRY.
+    size = np.array([[p["units_x"], p["units_y"]]])
+
+    def run() -> Dict[str, Any]:
+        # Log prices relative to the first bar, not raw log prices. A
+        # regression with an intercept does not see a constant shift, so the
+        # beta, the spread and the z-score are the same quantities; what
+        # changes is how many digits pandas keeps. Its rolling covariance is a
+        # mean of products minus a product of means, and on raw log prices
+        # (around 4.6, moving by 1e-3 inside a window) that subtraction costs
+        # it seven digits: measured against a per-window recomputation at
+        # 20,000 bars, the z-score is off by up to 4.0e-9 on raw log prices
+        # and 2.6e-12 on shifted ones, where the reference is at 1.2e-11. Left
+        # as it was, a z-score landing that close to a band would have put the
+        # two engines one bar apart for a reason that is neither's strategy.
+        x = np.log(closes["PAIRX"] / closes["PAIRX"].iloc[0])
+        y = np.log(closes["PAIRY"] / closes["PAIRY"].iloc[0])
+        # The reference's definitions, spelled in pandas: the beta is
+        # cov(y, x) / var(x) over the window (the ddof cancels), the spread is
+        # the residual of that regression on the current bar, and the z-score
+        # divides by the population standard deviation. All of them are NaN
+        # until their window is full, as on the other side.
+        rolling_x, rolling_y = x.rolling(window), y.rolling(window)
+        beta = rolling_y.cov(x) / rolling_x.var()
+        spread = (y - rolling_y.mean()) - beta * (x - rolling_x.mean())
+        rolling_spread = spread.rolling(z_window)
+        z = ((spread - rolling_spread.mean()) / rolling_spread.std(ddof=0)).to_numpy()
+        # Hysteresis without a loop: write the state where the z-score decides
+        # one (beyond the entry band, or inside the exit band), leave NaN in
+        # between, and carry the last decision forward.
+        decided = np.where(z >= entry, -1.0,
+                           np.where(z <= -entry, 1.0,
+                                    np.where(np.abs(z) <= exit_, 0.0, np.nan)))
+        state = pd.Series(decided, index=index).ffill().to_numpy()
+        long_spread = state == 1.0
+        short_spread = state == -1.0
+        # Long the spread is long PAIRY and short PAIRX.
+        long = np.column_stack([short_spread, long_spread])
+        short = np.column_stack([long_spread, short_spread])
+        portfolio = vbt.Portfolio.from_signals(
+            closes, entries=long, exits=~long, short_entries=short, short_exits=~short,
+            init_cash=CAPITAL, size=size, size_type="amount", fees=fees,
+            accumulate=False, freq=FREQ,
+            group_by=True, cash_sharing=True,
+        )
+        return _headline(portfolio)
+
+    return run
+
+
+def _prepare_xs(p, df, index, fees: float) -> Callable[[], Dict[str, Any]]:
+    frames = data_mod.workload_frames(p, df)
+    closes = pd.DataFrame(
+        {symbol: frame["close"].to_numpy(dtype=np.float64) for symbol, frame in frames.items()},
+        index=index,
+    )
+    count, legs, lookback = p["assets"], p["legs"], p["lookback"]
+    rebalance = index.minute == p["rebalance_minute"]
+
+    def run() -> Dict[str, Any]:
+        trailing = closes / closes.shift(lookback) - 1.0
+        # Ranked on the rebalance bars only. The book does not move on the
+        # others, so a vectorbt user has no reason to rank them, and the
+        # reference, which ranks every bar, gets no such shortcut. Ordinal
+        # ranks, 1 for the weakest: the reference's percent rank cut at the
+        # same place. A row that is still NaN ranks nothing and trades nothing.
+        rank = trailing[rebalance].rank(axis=1)
+        weakest = rank <= legs
+        strongest = rank > count - legs
+
+        def on_every_bar(book: pd.DataFrame) -> pd.DataFrame:
+            return book.reindex(index, fill_value=False)
+
+        portfolio = vbt.Portfolio.from_signals(
+            closes,
+            entries=on_every_bar(weakest), exits=on_every_bar(~weakest),
+            short_entries=on_every_bar(strongest), short_exits=on_every_bar(~strongest),
+            init_cash=CAPITAL, size=p["units"], size_type="amount", fees=fees,
+            accumulate=False, freq=FREQ,
+            group_by=True, cash_sharing=True,
+        )
+        return _headline(portfolio)
 
     return run
 
