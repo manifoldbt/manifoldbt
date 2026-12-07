@@ -14,14 +14,22 @@
 # version (3.12)"). That is why the workflow runs 3.12: comparing engines means
 # running them in one environment, and the environment has to be one they all
 # support.
-vectorbt==0.28.4
+# vectorbt 1.2.2 is the current release. It asks for numpy >= 2.4.6,
+# pandas >= 3.0.3 and numba >= 0.66, which is why those three pins moved with
+# it further down.
+vectorbt==1.2.2
+# The optional Rust backend, published alongside each vectorbt release.
+# vectorbt's `engine` setting defaults to "auto", which picks this backend up
+# when it is installed, so vectorbt is timed with both of its engines
+# available, as a user who installed the pair would run it.
+vectorbt-rust==1.2.2
 # plotly is vectorbt's transitive dependency, and it was the hole in this
 # lock: unpinned, pip resolved plotly 7.0.0 the day it landed on PyPI, and
-# vectorbt 0.28.4's own template references the mapbox traces that 7.0
+# vectorbt 0.28.4's own template referenced the mapbox traces that 7.0
 # removed -- `import vectorbt` died before a single bar was benchmarked.
-# Exactly the failure mode the header above describes. 6.9.0 is the last
-# 6.x line and the one this harness is validated against.
-plotly==6.9.0
+# Exactly the failure mode the header above describes. vectorbt 1.2.2 imports
+# on the 7.x line, and 7.2.0 is the one this harness is validated against.
+plotly==7.2.0
 raptorbt==0.9.0
 # NautilusTrader: an event-driven engine with a Rust core and a Python API. It
 # asks for Python >=3.12,<3.15 and publishes cp312 wheels (checked on Linux,
@@ -46,7 +54,7 @@ pytz==2026.5
 tzdata==2026.5
 tqdm==4.70.1
 uvloop==0.22.1 ; sys_platform != "win32"
-numpy==2.4.3
-numba==0.64.0
-pandas==2.3.3
+numpy==2.5.5
+numba==0.68.1
+pandas==3.1.2
 psutil==7.2.2

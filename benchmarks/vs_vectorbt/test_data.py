@@ -13,7 +13,8 @@ import pytest
 
 import data
 
-# numpy==2.4.3 (requirements-lock.txt); identical on Linux and Windows.
+# numpy==2.5.5 (requirements-lock.txt); identical on Linux and Windows, and
+# unchanged from numpy 2.4.3.
 PINNED = {20_000: "0d360424244ea1ee", 200_000: "41728ac4d4fb6c04"}
 
 
@@ -35,7 +36,7 @@ def test_open_is_the_previous_close():
     assert (frame["open"].to_numpy()[1:] == frame["close"].to_numpy()[:-1]).all()
 
 
-@pytest.mark.skipif(np.__version__ != "2.4.3", reason="digest pinned for numpy 2.4.3")
+@pytest.mark.skipif(np.__version__ != "2.5.5", reason="digest pinned for numpy 2.5.5")
 @pytest.mark.parametrize("rows, digest", sorted(PINNED.items()))
 def test_the_digest_does_not_depend_on_the_machine(rows, digest):
     assert data.digest(data.make_ohlcv(rows)) == digest
