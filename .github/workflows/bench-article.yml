@@ -46,7 +46,10 @@ jobs:
   bars:
     name: bars, vectorbt on ${{ matrix.backend }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # 120, not 90: the three strategy workloads (pairs_zscore, xs_reversal,
+    # kalman_trend) add about a quarter of an hour of NautilusTrader replays at
+    # 100,000 bars, eight calls each, the ten-asset one being the long one.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:

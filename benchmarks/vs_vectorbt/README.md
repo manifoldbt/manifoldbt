@@ -103,6 +103,12 @@ writing.
 | `multi_asset` | five assets in one shared book, capped at 1M bars | exact | unsupported | exact |
 | `ema_rsi_fees` | EMA 12/26 with an RSI(14) filter and a 5 bps taker fee, capped at 1M bars | exact | unsupported | exact |
 | `bracket_sl_tp` | the same entry with a 15 bps stop and a 30 bps target | documented | documented | documented |
+| `pairs_zscore` | two cointegrated assets, a rolling hedge ratio, a z-score with an entry and an exit band, both legs traded, capped at 1M bars | exact | unsupported | exact |
+| `xs_reversal` | ten assets ranked on their trailing return each hour, three long and three short out of one cash balance, capped at 1M bars | exact | unsupported | exact |
+| `kalman_trend` | a scalar Kalman filter of the close, long above it and short below it | exact | unsupported | exact |
+
+The last three are strategies rather than variations of a crossover; each has
+its own section under [Three strategy workloads](#three-strategy-workloads).
 
 NautilusTrader is run up to 100,000 bars (see below), and on the summary
 workload it is gated on total return and round-trips only, because it has no
@@ -277,6 +283,134 @@ it is one population, not three: at 10,000 bars manifoldbt books 214 round-trips
 of which 82 re-enter on the exit bar, and raptorbt books exactly 214 - 82 = 132.
 The report states the count and the share, so the size of the difference is
 measured instead of asserted.
+
+## Three strategy workloads
+
+The six workloads above are one entry rule with the knobs turned. These three
+are strategies of the kind people run, each chosen for a shape the crossover
+does not have: state carried between bars, a cross-section, a recursion. All
+three size in fixed units and pay a 5 bps taker fee, for the reason the fee
+workload gives, and all three go short as well as long. raptorbt sits them out
+on the blocker it already has: no fixed-quantity sizing.
+
+Two of them trade data of their own. A pair that is not cointegrated and a
+universe with nothing to revert would make them fee-paying random books, which
+nobody runs, so `data.py` builds both with the walk's own rules (draws,
+additions, multiplications, a sequential product, no gap) and each has a digest
+that every run records. `test_data.py` pins the two digests and the properties
+the workloads lean on.
+
+### `pairs_zscore`
+
+*Data.* `PAIRX` is the single-asset series bit for bit. `PAIRY` returns 0.8
+times the return of `PAIRX` plus the step of a mean-reverting spread with a
+half-life of 35 bars and a stationary standard deviation of 0.4%.
+
+*Rule.* On each bar, the log of `PAIRY` is regressed on the log of `PAIRX` over
+the last 480 bars, with an intercept. The spread is the residual of that
+regression on the current bar, `y - mean(y) - beta * (x - mean(x))`, and its
+z-score is taken over 240 bars with the population standard deviation. At or
+above +2 the book is short the spread (short 10 `PAIRY`, long 4 `PAIRX`); at or
+below -2 it is long the spread; within plus or minus 0.5 it is flat; anywhere
+else it keeps what it has. A z-score that goes from one entry band to the other
+reverses both legs in one order each.
+
+The residual is used rather than `y - beta * x` because the second form carries
+the regression's intercept with it: on log prices near 4.6, the noise of a
+rolling beta times that level is larger than the spread being traded.
+
+*How each engine writes it.* manifoldbt: `rolling_beta`, `rolling_mean` and
+`zscore` on two symbol references, as one signal, with `hold()` between the
+bands. vectorbt: pandas rolling covariance, variance, mean and standard
+deviation, the hysteresis as a forward fill of the bars where the z-score
+decides, then `from_signals` on two columns in one cash-sharing group. Nothing
+there is a Python loop. NautilusTrader has no rolling regression among its
+indicators, so the callback keeps running sums over two deques, which is what a
+user of that engine writes; the cost per bar is constant.
+
+*Alignment, measured at 20,000 bars against a window-by-window recomputation.*
+The three z-scores are the same quantity computed three ways, so their
+accuracy was measured rather than assumed. manifoldbt is within 1.2e-11.
+pandas on raw log prices is within 4.0e-9, because its rolling covariance is a
+mean of products minus a product of means and loses seven digits on values
+near 4.6; on log prices relative to the first bar it is within 2.6e-12. A
+regression with an intercept does not see a constant shift, so the vectorbt
+adapter and the NautilusTrader callback both use the shifted form. That is a
+choice made for accuracy on their side, not a change of strategy. The callback
+is within 4.8e-12 on exact prices (2.1e-7 without the shift). NautilusTrader's
+prices are fixed point with 9 decimals, and that rounding alone moves the exact
+z-score by 1.0e-8. The closest the z-score comes to a band on this data is
+6.9e-5 over 19,282 bars, so no decision is within reach of any of those
+errors. A z-score that landed within 1e-8 of a band would put NautilusTrader
+one bar away from the others, the gate would say so, and the cause would be
+the price precision.
+
+At 20,000 bars the three engines book 274 round-trips and 123.696464 in fees,
+and end within 3e-13 of capital of each other. `PAIRX` is long for 3,197 bars
+and short for 2,558.
+
+### `xs_reversal`
+
+*Data.* Ten assets. Each return is a loading on one common factor (0.5 to 1.5
+across the universe), an idiosyncratic shock, and the step of a mean-reverting
+dislocation of the asset's own, which is what a reversal trades.
+
+*Rule.* On the first bar of each hour the ten assets are ranked on their return
+over the last 120 bars. The three weakest are held long and the three strongest
+short, 2 units each, out of one cash balance; the other four are flat. Every
+other bar holds the book. The hourly rule is the turnover rule: ranked every
+minute, the book would reshuffle on noise and the fees would be the result.
+
+*Ties.* Two engines can only disagree on a rank if two assets share a trailing
+return or sit closer than the arithmetic can tell apart. The shocks are
+continuous and independent, and `test_data.py` checks the consequence instead
+of assuming it: at 20,000 and at 200,000 bars, the smallest gap between two
+neighbours in a ranking stays above 1e-10 (8.6e-9 at 20,000 bars), where a
+ratio of two doubles is good to 1e-16 and a ratio of two 9-decimal prices to
+1e-11.
+
+*How each engine writes it.* manifoldbt: `cs_rank` over a trailing-return
+signal, and a sizing rule that holds outside the rebalance minute. `cs_rank` is
+a percent rank, so the cuts sit halfway between two of its steps. vectorbt: the
+trailing returns as one frame, ranked across columns on the rebalance bars only
+(a vectorbt user has no reason to rank the others; the reference ranks every
+bar and gets no such shortcut), then `from_signals` on ten columns in one
+cash-sharing group. NautilusTrader: its own `RateOfChange` per instrument, with
+a period of 121 because its window counts bars and not intervals, and a sort of
+ten numbers in the callback once the bar of every instrument for that minute
+has arrived.
+
+At 20,000 bars: 1,133 round-trips, 224.342094 in fees, the engines within 7e-13
+of capital, and every asset held on both sides.
+
+### `kalman_trend`
+
+*Rule.* A scalar Kalman filter of the close (local level, process noise 1e-5,
+measurement noise 1e-2). The book is long 1 unit while the close is more than
+15 bps above the filtered level, short 1 unit while it is more than 15 bps
+below, flat in between. It runs on the single-asset series and has no ceiling.
+
+*The recursion, mirrored.* manifoldbt's `kalman` starts the state on the first
+close with a variance of 1 and runs the update on the first bar like on every
+other. vectorbt has no Kalman filter, and a recursion has no vectorised
+spelling, so its adapter is the loop a vectorbt user writes, compiled with
+numba like vectorbt's own kernels; its compilation lands in the discarded
+warmup call with theirs. Checked bar by bar, that loop and the reference's
+series are identical to the last bit. NautilusTrader has no Kalman indicator
+either, and the same four lines run in the callback.
+
+*What each side was given.* The reference uses its built-in indicator, vectorbt
+a compiled loop, NautilusTrader plain Python in a callback that is Python
+anyway. None of the three was handed a precomputed series.
+
+At 20,000 bars: 726 round-trips, 72.691316 in fees, the engines within 9e-13 of
+capital.
+
+### What NautilusTrader costs on them
+
+The same ceiling applies, 100,000 bars. `pairs_zscore` replays two series and
+`xs_reversal` ten, so the second is the long one, like `multi_asset` and for
+the same reason; the per-call times are in the published run, not here.
 
 ## NautilusTrader is a different kind of engine
 
@@ -506,7 +640,9 @@ On the raptorbt side specifically:
 
 ## Files
 
-- `data.py` - deterministic OHLCV generator and its content digest
+- `data.py` - deterministic OHLCV generator, the pair and the factor universe
+  derived from it, and their content digests
+- `test_data.py` - pins the generated data: digests, no gap, no tie in a ranking
 - `probe_child.py` - the cold-start and memory probes, each in a fresh process
 - `workloads.py` - the parameters every engine reads, and the per-engine notes
 - `engines.py` - the registry: who is in the comparison, and who is the reference
