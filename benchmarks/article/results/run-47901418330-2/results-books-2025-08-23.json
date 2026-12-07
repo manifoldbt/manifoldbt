@@ -1,0 +1,1349 @@
+{
+ "schema_version": 3,
+ "kind": "vs_hftbacktest_nautilus",
+ "started_at": "2026-12-07T19:37:06Z",
+ "environment": {
+  "python": "3.12.16",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "machine": "x86_64",
+  "cpu_count_logical": 4,
+  "cpu_count_physical": 2,
+  "ram_gb": 16.8,
+  "versions": {
+   "manifoldbt": "0.36.1",
+   "hftbacktest": "2.4.4",
+   "nautilus_trader": "1.231.0",
+   "numba": "0.68.0",
+   "numpy": "2.2.6",
+   "pandas": "3.1.0",
+   "pyarrow": "26.0.0"
+  },
+  "manifoldbt_native_sha256": "08113d51a0f1ca6e0a60fa3063c4cc0bbbd40dcd76ae31e1a0aa78d978d1eb6d"
+ },
+ "args": {
+  "day": "2025-08-23",
+  "workloads": [
+   "mm_ladder_l2",
+   "mm_touch_bbo",
+   "flow_taker_bbo",
+   "probe_l2_zero",
+   "probe_l2_nominal"
+  ],
+  "engines": [
+   "manifoldbt",
+   "hftbacktest",
+   "nautilus"
+  ],
+  "reps": 3,
+  "probe_window": [
+   36000,
+   39600
+  ],
+  "itch": null,
+  "no_replay": false,
+  "fail_on_blocked": true,
+  "tmp": "/home/runner/work/manifoldbt/manifoldbt/bench-data/tmp",
+  "out": "results-books-2025-08-23.json"
+ },
+ "workloads": {
+  "mm_ladder_l2": {
+   "doc": "two post-only quotes, one level back per clip held (example 31), 25 levels",
+   "kind": "mm",
+   "tier": "l2",
+   "latency": "nominal",
+   "window_s": null,
+   "engines": {
+    "manifoldbt": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 0.376,
+      "median": 0.378,
+      "max": 0.379,
+      "iqr": 0.0030000000000000027,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 0.721,
+      "median": 0.725,
+      "max": 0.825,
+      "iqr": 0.10399999999999998,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.023,
+      "median": 0.026,
+      "max": 0.031,
+      "iqr": 0.008,
+      "noisy": true
+     },
+     "engine_only_s": null,
+     "convert_s": null,
+     "replay_s": {
+      "n": 3,
+      "min": 0.167,
+      "median": 0.168,
+      "max": 0.168,
+      "iqr": 0.0010000000000000009,
+      "noisy": false
+     },
+     "memory_mb": {
+      "baseline_data": 285.7,
+      "peak": 687.4,
+      "added_by_engine": 401.7
+     },
+     "result": {
+      "posts": 54476,
+      "requotes": 41776,
+      "fills": 11730,
+      "volume": 96.213978,
+      "position": -0.02955199999999985,
+      "fees": 0.0,
+      "orders_served": 9644
+     }
+    },
+    "hftbacktest": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 1.336,
+      "median": 1.348,
+      "max": 1.359,
+      "iqr": 0.02299999999999991,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 7.722,
+      "median": 7.798,
+      "max": 7.924,
+      "iqr": 0.20199999999999996,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 1.254,
+      "median": 1.26,
+      "max": 1.263,
+      "iqr": 0.008999999999999897,
+      "noisy": false
+     },
+     "engine_only_s": null,
+     "convert_s": null,
+     "replay_s": {
+      "n": 3,
+      "min": 0.236,
+      "median": 0.237,
+      "max": 0.238,
+      "iqr": 0.0020000000000000018,
+      "noisy": false
+     },
+     "memory_mb": {
+      "baseline_data": 285.7,
+      "peak": 1070.0,
+      "added_by_engine": 784.3
+     },
+     "result": {
+      "code_end": 1,
+      "wakes": 863986,
+      "last_wake": 863986,
+      "n_wakes_planned": 863987,
+      "posts": 54392,
+      "cancels": 41698,
+      "requotes": 41691,
+      "submit_errors": 0,
+      "fills": 9689,
+      "volume": 96.89000000001266,
+      "position": -0.03,
+      "balance": 2191.4930000000163,
+      "fee": 0.0
+     }
+    },
+    "nautilus": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 85.342,
+      "median": 85.582,
+      "max": 86.241,
+      "iqr": 0.8990000000000009,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 85.342,
+      "median": 85.582,
+      "max": 86.241,
+      "iqr": 0.8990000000000009,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0,
+      "iqr": 0.0,
+      "noisy": false
+     },
+     "engine_only_s": {
+      "n": 3,
+      "min": 78.999,
+      "median": 79.229,
+      "max": 79.799,
+      "iqr": 0.8000000000000114,
+      "noisy": false
+     },
+     "convert_s": {
+      "n": 3,
+      "min": 4.904,
+      "median": 4.943,
+      "max": 4.946,
+      "iqr": 0.041999999999999815,
+      "noisy": false
+     },
+     "replay_s": {
+      "n": 3,
+      "min": 27.789,
+      "median": 27.838,
+      "max": 28.028,
+      "iqr": 0.23899999999999721,
+      "noisy": false
+     },
+     "memory_mb": {
+      "baseline_data": 285.6,
+      "peak": 1249.4,
+      "added_by_engine": 963.8
+     },
+     "result": {
+      "wakes": 863987,
+      "posts": 50484,
+      "cancels": 42157,
+      "requotes": 42121,
+      "rejected": 639,
+      "fills": 8453,
+      "volume": 83.30466100000001,
+      "position": -0.032421000000000276,
+      "engine_seconds": 79.799,
+      "convert_seconds": 4.904,
+      "run_total_seconds": 84.704
+     }
+    }
+   },
+   "parity": {
+    "reference": "manifoldbt",
+    "pairs": {
+     "hftbacktest_vs_manifoldbt": {
+      "quotes": {
+       "hftbacktest": 54392,
+       "manifoldbt": 54476,
+       "common": 53280,
+       "same_price": 51364,
+       "only_hftbacktest": 1112,
+       "only_manifoldbt": 1196
+      },
+      "first_divergence": {
+       "wake": 5821,
+       "side": -1
+      },
+      "verdicts": {
+       "both_served": 9214,
+       "hftbacktest_only": 0,
+       "manifoldbt_only": 9,
+       "neither": 42141
+      },
+      "same_executed_qty_when_both_served": 9171,
+      "fill_time_lag_ms": {
+       "p10": 0.0,
+       "median": 0.0,
+       "p90": 0.0
+      },
+      "served_quotes": {
+       "hftbacktest": 9689,
+       "manifoldbt": 9644
+      },
+      "pnl_common": {
+       "hftbacktest": {
+        "pnl": -1271.495499999995,
+        "position": -0.029999999999999978,
+        "cash": 2191.493000000002
+       },
+       "manifoldbt": {
+        "pnl": -1256.5757464999865,
+        "position": -0.02955199999999982,
+        "cash": 2154.698791899993
+       }
+      }
+     },
+     "nautilus_vs_manifoldbt": {
+      "quotes": {
+       "nautilus": 50484,
+       "manifoldbt": 54476,
+       "common": 41077,
+       "same_price": 28586,
+       "only_nautilus": 9407,
+       "only_manifoldbt": 13399
+      },
+      "first_divergence": {
+       "wake": 13,
+       "side": -1
+      },
+      "verdicts": {
+       "both_served": 5821,
+       "nautilus_only": 17,
+       "manifoldbt_only": 110,
+       "neither": 22638
+      },
+      "same_executed_qty_when_both_served": 5733,
+      "fill_time_lag_ms": {
+       "p10": 2.0,
+       "median": 25.0,
+       "p90": 164.0
+      },
+      "served_quotes": {
+       "nautilus": 8453,
+       "manifoldbt": 9644
+      },
+      "pnl_common": {
+       "nautilus": {
+        "pnl": -1079.5129090499786,
+        "position": -0.032420999999999985,
+        "cash": 2662.9387629000194
+       },
+       "manifoldbt": {
+        "pnl": -1256.5757464999865,
+        "position": -0.02955199999999982,
+        "cash": 2154.698791899993
+       }
+      }
+     }
+    },
+    "reference_used": "manifoldbt"
+   }
+  },
+  "mm_touch_bbo": {
+   "doc": "the same maker on a best-bid/ask feed: it can only join the touch",
+   "kind": "mm",
+   "tier": "bbo",
+   "latency": "nominal",
+   "window_s": null,
+   "engines": {
+    "manifoldbt": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 0.29,
+      "median": 0.291,
+      "max": 0.292,
+      "iqr": 0.0020000000000000018,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 0.544,
+      "median": 0.546,
+      "max": 0.555,
+      "iqr": 0.01100000000000001,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.024,
+      "median": 0.028,
+      "max": 0.029,
+      "iqr": 0.005000000000000001,
+      "noisy": true
+     },
+     "engine_only_s": null,
+     "convert_s": null,
+     "replay_s": {
+      "n": 3,
+      "min": 0.157,
+      "median": 0.158,
+      "max": 0.158,
+      "iqr": 0.0010000000000000009,
+      "noisy": false
+     },
+     "memory_mb": {
+      "baseline_data": 285.8,
+      "peak": 644.7,
+      "added_by_engine": 358.9
+     },
+     "result": {
+      "posts": 25939,
+      "requotes": 12387,
+      "fills": 13889,
+      "volume": 102.541058,
+      "position": -0.050316000000000145,
+      "fees": 0.0,
+      "orders_served": 10272
+     }
+    },
+    "hftbacktest": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 0.331,
+      "median": 0.338,
+      "max": 0.348,
+      "iqr": 0.01699999999999996,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 6.75,
+      "median": 6.753,
+      "max": 6.845,
+      "iqr": 0.09499999999999975,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.929,
+      "median": 0.93,
+      "max": 0.945,
+      "iqr": 0.015999999999999903,
+      "noisy": false
+     },
+     "engine_only_s": null,
+     "convert_s": null,
+     "replay_s": {
+      "n": 3,
+      "min": 0.04,
+      "median": 0.04,
+      "max": 0.04,
+      "iqr": 0.0,
+      "noisy": false
+     },
+     "memory_mb": {
+      "baseline_data": 285.7,
+      "peak": 544.6,
+      "added_by_engine": 258.9
+     },
+     "result": {
+      "code_end": 1,
+      "wakes": 863986,
+      "last_wake": 863986,
+      "n_wakes_planned": 863987,
+      "posts": 25928,
+      "cancels": 12386,
+      "requotes": 12386,
+      "submit_errors": 0,
+      "fills": 10345,
+      "volume": 103.45000000001602,
+      "position": -0.05,
+      "balance": 4378.8300000000445,
+      "fee": 0.0
+     }
+    },
+    "nautilus": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 27.714,
+      "median": 27.743,
+      "max": 27.834,
+      "iqr": 0.120000000000001,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 27.714,
+      "median": 27.743,
+      "max": 27.834,
+      "iqr": 0.120000000000001,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0,
+      "iqr": 0.0,
+      "noisy": false
+     },
+     "engine_only_s": {
+      "n": 3,
+      "min": 25.373,
+      "median": 25.416,
+      "max": 25.545,
+      "iqr": 0.1720000000000006,
+      "noisy": false
+     },
+     "convert_s": {
+      "n": 3,
+      "min": 0.885,
+      "median": 0.89,
+      "max": 0.924,
+      "iqr": 0.039000000000000035,
+      "noisy": false
+     },
+     "replay_s": {
+      "n": 3,
+      "min": 5.341,
+      "median": 5.38,
+      "max": 5.457,
+      "iqr": 0.11599999999999966,
+      "noisy": false
+     },
+     "memory_mb": {
+      "baseline_data": 285.7,
+      "peak": 1002.6,
+      "added_by_engine": 716.9
+     },
+     "result": {
+      "wakes": 863987,
+      "posts": 22907,
+      "cancels": 12616,
+      "requotes": 12584,
+      "rejected": 1550,
+      "fills": 9903,
+      "volume": 97.294643,
+      "position": -0.04078100000000051,
+      "engine_seconds": 25.416,
+      "convert_seconds": 0.89,
+      "run_total_seconds": 26.305
+     }
+    }
+   },
+   "parity": {
+    "reference": "manifoldbt",
+    "pairs": {
+     "hftbacktest_vs_manifoldbt": {
+      "quotes": {
+       "hftbacktest": 25928,
+       "manifoldbt": 25939,
+       "common": 25499,
+       "same_price": 25499,
+       "only_hftbacktest": 429,
+       "only_manifoldbt": 440
+      },
+      "first_divergence": {
+       "wake": 5821,
+       "side": 1
+      },
+      "verdicts": {
+       "both_served": 10071,
+       "hftbacktest_only": 1,
+       "manifoldbt_only": 2,
+       "neither": 15425
+      },
+      "same_executed_qty_when_both_served": 10031,
+      "fill_time_lag_ms": {
+       "p10": 0.0,
+       "median": 0.0,
+       "p90": 0.0
+      },
+      "served_quotes": {
+       "hftbacktest": 10345,
+       "manifoldbt": 10272
+      },
+      "pnl_common": {
+       "hftbacktest": {
+        "pnl": -1392.8174999999746,
+        "position": -0.04999999999999998,
+        "cash": 4378.830000000024
+       },
+       "manifoldbt": {
+        "pnl": -1386.39075149995,
+        "position": -0.05031599999999976,
+        "cash": 4421.733560700021
+       }
+      }
+     },
+     "nautilus_vs_manifoldbt": {
+      "quotes": {
+       "nautilus": 22907,
+       "manifoldbt": 25939,
+       "common": 20770,
+       "same_price": 20770,
+       "only_nautilus": 2137,
+       "only_manifoldbt": 5169
+      },
+      "first_divergence": {
+       "wake": 13,
+       "side": -1
+      },
+      "verdicts": {
+       "both_served": 8012,
+       "nautilus_only": 391,
+       "manifoldbt_only": 187,
+       "neither": 12180
+      },
+      "same_executed_qty_when_both_served": 7985,
+      "fill_time_lag_ms": {
+       "p10": -1.0,
+       "median": 2.0,
+       "p90": 167.0
+      },
+      "served_quotes": {
+       "nautilus": 9903,
+       "manifoldbt": 10272
+      },
+      "pnl_common": {
+       "nautilus": {
+        "pnl": -1195.3997458499744,
+        "position": -0.040780999999999554,
+        "cash": 3512.071388099974
+       },
+       "manifoldbt": {
+        "pnl": -1386.39075149995,
+        "position": -0.05031599999999976,
+        "cash": 4421.733560700021
+       }
+      }
+     }
+    },
+    "reference_used": "manifoldbt"
+   }
+  },
+  "flow_taker_bbo": {
+   "doc": "aggressor-imbalance taker on the trade clock (example 33), market orders",
+   "kind": "taker",
+   "tier": "bbo",
+   "latency": "nominal",
+   "window_s": null,
+   "engines": {
+    "manifoldbt": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 0.048,
+      "median": 0.048,
+      "max": 0.05,
+      "iqr": 0.0020000000000000018,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 0.296,
+      "median": 0.297,
+      "max": 0.303,
+      "iqr": 0.007000000000000006,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.024,
+      "median": 0.025,
+      "max": 0.027,
+      "iqr": 0.002999999999999999,
+      "noisy": false
+     },
+     "engine_only_s": null,
+     "convert_s": null,
+     "replay_s": null,
+     "memory_mb": {
+      "baseline_data": 285.6,
+      "peak": 559.2,
+      "added_by_engine": 273.6
+     },
+     "result": {
+      "fills": 592,
+      "orders": 592,
+      "position": 0.010000000000000009
+     }
+    },
+    "hftbacktest": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 0.057,
+      "median": 0.057,
+      "max": 0.057,
+      "iqr": 0.0,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 4.101,
+      "median": 4.121,
+      "max": 4.136,
+      "iqr": 0.03500000000000014,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.933,
+      "median": 0.939,
+      "max": 0.942,
+      "iqr": 0.008999999999999897,
+      "noisy": false
+     },
+     "engine_only_s": null,
+     "convert_s": null,
+     "replay_s": null,
+     "memory_mb": {
+      "baseline_data": 285.7,
+      "peak": 504.0,
+      "added_by_engine": 218.3
+     },
+     "result": {
+      "prints": 306042,
+      "decisions": 592,
+      "orders": 592,
+      "fills": 592,
+      "position": 0.01,
+      "balance": -1050.3439999999975,
+      "fee": 546.5905791999996,
+      "volume": 11.829999999999837,
+      "code_end": 1
+     }
+    },
+    "nautilus": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 8.366,
+      "median": 8.402,
+      "max": 8.484,
+      "iqr": 0.11800000000000033,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 8.366,
+      "median": 8.402,
+      "max": 8.484,
+      "iqr": 0.11800000000000033,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0,
+      "iqr": 0.0,
+      "noisy": false
+     },
+     "engine_only_s": {
+      "n": 3,
+      "min": 6.188,
+      "median": 6.212,
+      "max": 6.224,
+      "iqr": 0.036000000000000476,
+      "noisy": false
+     },
+     "convert_s": {
+      "n": 3,
+      "min": 0.877,
+      "median": 0.881,
+      "max": 0.915,
+      "iqr": 0.038000000000000034,
+      "noisy": false
+     },
+     "replay_s": null,
+     "memory_mb": {
+      "baseline_data": 285.6,
+      "peak": 885.1,
+      "added_by_engine": 599.5
+     },
+     "result": {
+      "prints": 306042,
+      "decisions": 592,
+      "orders": 592,
+      "fills": 712,
+      "position": 0.009999999999999993,
+      "rejected": 0,
+      "volume": 11.83,
+      "engine_seconds": 6.188,
+      "convert_seconds": 0.877,
+      "run_total_seconds": 7.065
+     }
+    }
+   },
+   "parity": {
+    "reference": "manifoldbt",
+    "pairs": {
+     "hftbacktest_vs_manifoldbt": {
+      "decisions": {
+       "a": 592,
+       "b": 592,
+       "identical_time_and_side": true
+      },
+      "orders": {
+       "a": 592,
+       "b": 592,
+       "identical": true
+      },
+      "fills": {
+       "a": 592,
+       "b": 592,
+       "volume_a": 11.83,
+       "volume_b": 11.83,
+       "notional_diff_bp": -0.052609484703110346
+      }
+     },
+     "nautilus_vs_manifoldbt": {
+      "decisions": {
+       "a": 592,
+       "b": 592,
+       "identical_time_and_side": true
+      },
+      "orders": {
+       "a": 592,
+       "b": 592,
+       "identical": true
+      },
+      "fills": {
+       "a": 712,
+       "b": 592,
+       "volume_a": 11.829999999999998,
+       "volume_b": 11.83,
+       "notional_diff_bp": -0.012156635139935054
+      }
+     }
+    },
+    "reference_used": "manifoldbt"
+   }
+  },
+  "probe_l2_zero": {
+   "doc": "one quote a side at the touch re-posted at every wake-up, no inventory",
+   "kind": "mm",
+   "tier": "l2",
+   "latency": "zero",
+   "window_s": [
+    36000,
+    39600
+   ],
+   "engines": {
+    "manifoldbt": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 0.318,
+      "median": 0.319,
+      "max": 0.323,
+      "iqr": 0.0050000000000000044,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 0.588,
+      "median": 0.604,
+      "max": 0.604,
+      "iqr": 0.016000000000000014,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.027,
+      "median": 0.029,
+      "max": 0.029,
+      "iqr": 0.0020000000000000018,
+      "noisy": false
+     },
+     "engine_only_s": null,
+     "convert_s": null,
+     "replay_s": null,
+     "memory_mb": {
+      "baseline_data": 178.2,
+      "peak": 484.3,
+      "added_by_engine": 306.1
+     },
+     "result": {
+      "posts": 71998,
+      "fills": 429,
+      "volume": 3.950431,
+      "position": 1.3896790000000012
+     }
+    },
+    "hftbacktest": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 0.082,
+      "median": 0.083,
+      "max": 0.084,
+      "iqr": 0.0020000000000000018,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 6.445,
+      "median": 6.463,
+      "max": 6.518,
+      "iqr": 0.07299999999999951,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.866,
+      "median": 0.869,
+      "max": 0.869,
+      "iqr": 0.0030000000000000027,
+      "noisy": false
+     },
+     "engine_only_s": null,
+     "convert_s": null,
+     "replay_s": null,
+     "memory_mb": {
+      "baseline_data": 178.4,
+      "peak": 373.5,
+      "added_by_engine": 195.1
+     },
+     "result": {
+      "code_end": 0,
+      "wakes": 35999,
+      "last_wake": 35999,
+      "n_wakes_planned": 35999,
+      "posts": 71998,
+      "cancels": 71603,
+      "requotes": 71603,
+      "submit_errors": 0,
+      "fills": 393,
+      "volume": 3.92999999999996,
+      "position": 1.350000000000001,
+      "balance": -156143.0880000002,
+      "fee": 0.0
+     }
+    },
+    "nautilus": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 29.68,
+      "median": 29.738,
+      "max": 29.76,
+      "iqr": 0.08000000000000185,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 29.68,
+      "median": 29.738,
+      "max": 29.76,
+      "iqr": 0.08000000000000185,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0,
+      "iqr": 0.0,
+      "noisy": false
+     },
+     "engine_only_s": {
+      "n": 3,
+      "min": 28.468,
+      "median": 28.551,
+      "max": 28.555,
+      "iqr": 0.08699999999999974,
+      "noisy": false
+     },
+     "convert_s": {
+      "n": 3,
+      "min": 0.151,
+      "median": 0.153,
+      "max": 0.154,
+      "iqr": 0.0030000000000000027,
+      "noisy": false
+     },
+     "replay_s": null,
+     "memory_mb": {
+      "baseline_data": 178.4,
+      "peak": 1065.8,
+      "added_by_engine": 887.4
+     },
+     "result": {
+      "wakes": 35999,
+      "posts": 71998,
+      "cancels": 71712,
+      "requotes": 71712,
+      "rejected": 0,
+      "fills": 304,
+      "volume": 2.932523,
+      "position": 1.1245170000000009,
+      "engine_seconds": 28.551,
+      "convert_seconds": 0.151,
+      "run_total_seconds": 28.702
+     }
+    }
+   },
+   "parity": {
+    "reference": "manifoldbt",
+    "pairs": {
+     "hftbacktest_vs_manifoldbt": {
+      "quotes": {
+       "hftbacktest": 71998,
+       "manifoldbt": 71998,
+       "common": 71998,
+       "same_price": 71998,
+       "only_hftbacktest": 0,
+       "only_manifoldbt": 0
+      },
+      "first_divergence": null,
+      "verdicts": {
+       "both_served": 393,
+       "hftbacktest_only": 0,
+       "manifoldbt_only": 4,
+       "neither": 71601
+      },
+      "same_executed_qty_when_both_served": 389,
+      "fill_time_lag_ms": {
+       "p10": 0.0,
+       "median": 0.0,
+       "p90": 0.0
+      },
+      "served_quotes": {
+       "hftbacktest": 393,
+       "manifoldbt": 397
+      },
+      "pnl_common": {
+       "hftbacktest": {
+        "pnl": -308.605499999976,
+        "position": 1.35,
+        "cash": -156143.088
+       },
+       "manifoldbt": {
+        "pnl": -317.97085694994894,
+        "position": 1.389679,
+        "cash": -160732.71737999996
+       }
+      }
+     },
+     "nautilus_vs_manifoldbt": {
+      "quotes": {
+       "nautilus": 71998,
+       "manifoldbt": 71998,
+       "common": 71998,
+       "same_price": 71998,
+       "only_nautilus": 0,
+       "only_manifoldbt": 0
+      },
+      "first_divergence": null,
+      "verdicts": {
+       "both_served": 304,
+       "nautilus_only": 0,
+       "manifoldbt_only": 93,
+       "neither": 71601
+      },
+      "same_executed_qty_when_both_served": 288,
+      "fill_time_lag_ms": {
+       "p10": 0.0,
+       "median": 0.0,
+       "p90": 67.0
+      },
+      "served_quotes": {
+       "nautilus": 304,
+       "manifoldbt": 397
+      },
+      "pnl_common": {
+       "nautilus": {
+        "pnl": -257.8407119500189,
+        "position": 1.124517,
+        "cash": -130064.15534710001
+       },
+       "manifoldbt": {
+        "pnl": -317.97085694994894,
+        "position": 1.389679,
+        "cash": -160732.71737999996
+       }
+      }
+     }
+    },
+    "reference_used": "manifoldbt"
+   }
+  },
+  "probe_l2_nominal": {
+   "doc": "the same probe under the 5/5/5/2 ms venue",
+   "kind": "mm",
+   "tier": "l2",
+   "latency": "nominal",
+   "window_s": [
+    36000,
+    39600
+   ],
+   "engines": {
+    "manifoldbt": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 0.316,
+      "median": 0.319,
+      "max": 0.32,
+      "iqr": 0.0040000000000000036,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 0.598,
+      "median": 0.603,
+      "max": 0.609,
+      "iqr": 0.01100000000000001,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.024,
+      "median": 0.026,
+      "max": 0.026,
+      "iqr": 0.0019999999999999983,
+      "noisy": false
+     },
+     "engine_only_s": null,
+     "convert_s": null,
+     "replay_s": null,
+     "memory_mb": {
+      "baseline_data": 178.3,
+      "peak": 484.2,
+      "added_by_engine": 305.9
+     },
+     "result": {
+      "posts": 71998,
+      "fills": 352,
+      "volume": 3.3204730000000002,
+      "position": 1.1404730000000007
+     }
+    },
+    "hftbacktest": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 0.082,
+      "median": 0.083,
+      "max": 0.084,
+      "iqr": 0.0020000000000000018,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 6.464,
+      "median": 6.739,
+      "max": 6.774,
+      "iqr": 0.3099999999999996,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.863,
+      "median": 0.889,
+      "max": 0.891,
+      "iqr": 0.028000000000000025,
+      "noisy": false
+     },
+     "engine_only_s": null,
+     "convert_s": null,
+     "replay_s": null,
+     "memory_mb": {
+      "baseline_data": 178.4,
+      "peak": 384.5,
+      "added_by_engine": 206.1
+     },
+     "result": {
+      "code_end": 0,
+      "wakes": 35999,
+      "last_wake": 35999,
+      "n_wakes_planned": 35999,
+      "posts": 71998,
+      "cancels": 71574,
+      "requotes": 71574,
+      "submit_errors": 0,
+      "fills": 332,
+      "volume": 3.319999999999973,
+      "position": 1.1400000000000008,
+      "balance": -131851.10600000003,
+      "fee": 0.0
+     }
+    },
+    "nautilus": {
+     "status": "ok",
+     "strategy_s": {
+      "n": 3,
+      "min": 32.053,
+      "median": 32.244,
+      "max": 32.478,
+      "iqr": 0.42500000000000426,
+      "noisy": false
+     },
+     "cold_s": {
+      "n": 3,
+      "min": 32.053,
+      "median": 32.244,
+      "max": 32.478,
+      "iqr": 0.42500000000000426,
+      "noisy": false
+     },
+     "prepare_s": {
+      "n": 3,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0,
+      "iqr": 0.0,
+      "noisy": false
+     },
+     "engine_only_s": {
+      "n": 3,
+      "min": 30.817,
+      "median": 30.986,
+      "max": 31.246,
+      "iqr": 0.4289999999999985,
+      "noisy": false
+     },
+     "convert_s": {
+      "n": 3,
+      "min": 0.15,
+      "median": 0.151,
+      "max": 0.153,
+      "iqr": 0.0030000000000000027,
+      "noisy": false
+     },
+     "replay_s": null,
+     "memory_mb": {
+      "baseline_data": 178.4,
+      "peak": 1067.9,
+      "added_by_engine": 889.5
+     },
+     "result": {
+      "wakes": 35999,
+      "posts": 71998,
+      "cancels": 71936,
+      "requotes": 71937,
+      "rejected": 245,
+      "fills": 261,
+      "volume": 2.5461210000000003,
+      "position": 0.9558590000000006,
+      "engine_seconds": 31.246,
+      "convert_seconds": 0.151,
+      "run_total_seconds": 31.397
+     }
+    }
+   },
+   "parity": {
+    "reference": "manifoldbt",
+    "pairs": {
+     "hftbacktest_vs_manifoldbt": {
+      "quotes": {
+       "hftbacktest": 71998,
+       "manifoldbt": 71998,
+       "common": 71998,
+       "same_price": 71998,
+       "only_hftbacktest": 0,
+       "only_manifoldbt": 0
+      },
+      "first_divergence": null,
+      "verdicts": {
+       "both_served": 332,
+       "hftbacktest_only": 0,
+       "manifoldbt_only": 2,
+       "neither": 71664
+      },
+      "same_executed_qty_when_both_served": 330,
+      "fill_time_lag_ms": {
+       "p10": 0.0,
+       "median": 0.0,
+       "p90": 0.0
+      },
+      "served_quotes": {
+       "hftbacktest": 332,
+       "manifoldbt": 334
+      },
+      "pnl_common": {
+       "hftbacktest": {
+        "pnl": -257.5429999999469,
+        "position": 1.1400000000000001,
+        "cash": -131851.10599999997
+       },
+       "manifoldbt": {
+        "pnl": -257.4149209499883,
+        "position": 1.140473,
+        "cash": -131905.57770629998
+       }
+      }
+     },
+     "nautilus_vs_manifoldbt": {
+      "quotes": {
+       "nautilus": 71998,
+       "manifoldbt": 71998,
+       "common": 71998,
+       "same_price": 71998,
+       "only_nautilus": 0,
+       "only_manifoldbt": 0
+      },
+      "first_divergence": null,
+      "verdicts": {
+       "both_served": 255,
+       "nautilus_only": 6,
+       "manifoldbt_only": 79,
+       "neither": 71658
+      },
+      "same_executed_qty_when_both_served": 252,
+      "fill_time_lag_ms": {
+       "p10": 2.0,
+       "median": 2.0,
+       "p90": 79.0
+      },
+      "served_quotes": {
+       "nautilus": 261,
+       "manifoldbt": 334
+      },
+      "pnl_common": {
+       "nautilus": {
+        "pnl": -223.96290274999046,
+        "position": 0.955859,
+        "cash": -110561.5870568
+       },
+       "manifoldbt": {
+        "pnl": -257.4149209499883,
+        "position": 1.140473,
+        "cash": -131905.57770629998
+       }
+      }
+     }
+    },
+    "reference_used": "manifoldbt"
+   }
+  }
+ },
+ "data": {
+  "day": "2025-08-23",
+  "prepared_npz": "2025-08-23_full.npz",
+  "meta": {
+   "day": "2025-08-23",
+   "window_ns": [
+    1755907201229000000,
+    1755993600000000000
+   ],
+   "window_tag": "full",
+   "raw": {
+    "book": {
+     "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2025-08-23_BTCUSDT_ob200.data.zip",
+     "bytes": 41177447,
+     "seconds": 3.33,
+     "sha256": "989b9e3c69cdba8d7a1157e9a7659f93279f342cf55f1c0eff88ab62eebc20b0",
+     "cached": false
+    },
+    "trades": {
+     "url": "https://public.bybit.com/spot/BTCUSDT/BTCUSDT_2025-08-23.csv.gz",
+     "bytes": 2231883,
+     "seconds": 0.96,
+     "sha256": "aa5fc8f415e5259e7391d49c9a5225c41507ccdbb5d0a95761f6ebda4ca3f101",
+     "cached": false
+    }
+   },
+   "replay": {
+    "messages": 430040,
+    "snapshots": 1,
+    "states": 430039,
+    "clamped_ts": 0,
+    "first_real_ts": 1755907201229000000
+   },
+   "counts": {
+    "depth_events_25": 3230862,
+    "depth_events_1": 355705,
+    "bbo_changes": 246958,
+    "trades": 306042
+   },
+   "prepare_seconds": {
+    "replay_book": 20.77,
+    "read_trades": 0.57,
+    "total_with_download": 25.77
+   },
+   "arrays_sha256": "50eb2338e86416bf0903272a15e717eeec95fa1ed78c42d934ef76e83848545a",
+   "npz_bytes": 110785282
+  }
+ },
+ "finished_at": "2026-12-07T19:50:47Z"
+}
