@@ -275,6 +275,33 @@ def test_un_taux_sans_nan_ne_dit_rien(funding):
     assert not [w for w in res.warnings if "NaN" in w]
 
 
+def test_un_funding_ne_se_paie_qu_une_fois_sur_la_grille_commune(tmp_path):
+    # BBB n'a de barre qu'une heure sur deux : la grille commune lui ajoute,
+    # apres chacune, une ligne reportee. Le paiement de l'heure 20 ne s'y paie
+    # pas une seconde fois, ni dans run ni dans run_batch_lite.
+    idx = IDX[:48]
+    store, racine, ids = _magasin(tmp_path, {"AAA": _barres(idx, np.full(48, 100.0)),
+                                            "BBB": _barres(idx[::2], np.full(24, 200.0))})
+    taux = [None] * 24
+    taux[10] = 1e-3
+    _ajoute_funding(racine, "AAA", [None] * 48)
+    _ajoute_funding(racine, "BBB", taux)
+    strat = _strategie("c", when(col("close") > 0, 10.0, 0.0))
+    cfg = _config(ids, "2021-01-01", "2021-01-03")
+    cfg.execution.position_sizing_mode = "Units"
+    sans = bt.run(strat, cfg, store)
+    cfg.fees = bt.FeeConfig(maker_fee_bps=0.0, taker_fee_bps=0.0,
+                            funding_rate_column="funding_rate")
+    avec = bt.run(strat, cfg, store)
+    assert len(avec.equity_curve) == 48
+    paye = float(np.asarray(sans.equity_curve, dtype=float)[-1]
+                 - np.asarray(avec.equity_curve, dtype=float)[-1])
+    assert paye == pytest.approx(10 * 200.0 * 1e-3, abs=1e-9)
+    assert not [w for w in avec.warnings if "NaN" in w and "funding" in w], avec.warnings
+    lite = bt.run_batch_lite([strat], cfg, store)[0]
+    assert lite.metrics["total_return"] == pytest.approx(avec.metrics["total_return"], abs=1e-12)
+
+
 @pytest.mark.parametrize("fournisseur,attendu", [("binance", True), ("bybit", True), ("hyperliquid", False)])
 def test_des_barres_spot_rangees_comme_perpetuel_se_disent(monkeypatch, fournisseur, attendu):
     monkeypatch.setattr(bt, "_ingest_native", lambda **kw: object())

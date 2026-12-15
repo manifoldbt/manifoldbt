@@ -35,6 +35,11 @@ from manifoldbt import _cuda_libs as _cuda_libs
 
 _cuda_libs.rendre_visible()
 
+# Avant tout import de noms du module natif.
+from manifoldbt import _scelle as _scelle
+
+_scelle.charger()
+
 from manifoldbt._native import (
     calibrate_gpu_json as _calibrate_gpu_json,
     BacktestResult,
@@ -2055,13 +2060,38 @@ def import_csv(
 _BARS_REQUIRED_COLUMNS = ("timestamp", "open", "high", "low", "close", "volume")
 
 # The optional columns of the canonical bar schema. A caller who has them
-# (own vwap and trade count; own quotes on equities, forex, options; a venue's buy/sell split) keeps them;
-# a caller who does not gets nulls (or, for vwap and trade_count, the typical
-# price and 0), which the engine reads as "this venue does not publish it". Anything else in the frame is still dropped on purpose:
-# the store schema is fixed, and an unknown column would be a silent no-op.
+# (own vwap and trade count; own quotes on equities, forex, options; a venue's
+# buy/sell split) keeps them; a caller who does not gets nulls (or, for vwap and
+# trade_count, the typical price and 0), which the engine reads as "this venue
+# does not publish it".
 _BARS_OPTIONAL_COLUMNS = (
     "vwap", "trade_count", "buy_volume", "sell_volume", "bid", "ask", "spread",
 )
+
+# Names of the canonical schema the import sets itself: the symbol id from its
+# argument, the gap flags as "no gap". A frame read back from a store carries
+# them, and is imported again unchanged, so they are ignored, never refused.
+_BARS_RESERVED_COLUMNS = ("symbol_id", "is_gap", "gap_fill_method")
+
+
+def _is_extra_bar_column(name, arrow_type) -> bool:
+    """A frame column kept after the bar columns: a per-bar number of the caller's
+    own (a funding rate, a swap rate, ...), which a run reads by name.
+
+    Floats and integers only. Strings, categoricals, dates, booleans and nested
+    values are dropped as before: a frame often carries a ``symbol`` string, and a
+    flag cast to 1.0 / 0.0 would change its meaning. So is the index pandas writes
+    into a file under ``__index_level_N__``.
+    """
+    import pyarrow as pa
+
+    if name in _BARS_REQUIRED_COLUMNS or name in _BARS_OPTIONAL_COLUMNS:
+        return False
+    if name in _BARS_RESERVED_COLUMNS:
+        return False
+    if name.startswith("__index_level_") and name.endswith("__"):
+        return False
+    return pa.types.is_floating(arrow_type) or pa.types.is_integer(arrow_type)
 
 
 def _df_to_bars_batch(data):
@@ -2070,9 +2100,11 @@ def _df_to_bars_batch(data):
     Output contract (what the native import expects): columns
     ``timestamp`` (timestamp[ns, UTC]), ``open/high/low/close/volume`` (f64),
     plus whichever of ``vwap/trade_count/buy_volume/sell_volume/bid/ask/spread`` the frame
-    carries (nullable f64, kept in that order after the required ones).
-    Naive timestamps are assumed UTC. A pandas DatetimeIndex is promoted to
-    the ``timestamp`` column when the column is absent.
+    carries (nullable f64, kept in that order after the required ones), then
+    the frame's other numeric columns in its order, as nullable f64 (see
+    ``_is_extra_bar_column``). Naive timestamps are assumed UTC. A pandas
+    DatetimeIndex is promoted to the ``timestamp`` column when the column is
+    absent.
     """
     import pyarrow as pa
 
@@ -2104,7 +2136,8 @@ def _df_to_bars_batch(data):
             f"Expected: {', '.join(_BARS_REQUIRED_COLUMNS)}"
         )
     optional = [c for c in _BARS_OPTIONAL_COLUMNS if c in table.column_names]
-    table = table.select(list(_BARS_REQUIRED_COLUMNS) + optional)
+    extra = [f.name for f in table.schema if _is_extra_bar_column(f.name, f.type)]
+    table = table.select(list(_BARS_REQUIRED_COLUMNS) + optional + extra)
 
     # --- timestamp → timestamp[ns, UTC] ---
     ts_type = table.schema.field("timestamp").type
@@ -2124,6 +2157,17 @@ def _df_to_bars_batch(data):
         if table.schema.field(i).type != pa.float64():
             table = table.set_column(
                 i, pa.field(name, pa.float64()), table.column(i).cast(pa.float64())
+            )
+    # The extras too, without the overflow check: an integer column past 2**53
+    # (epoch nanoseconds, say) is rounded, as a cast in numpy would, rather than
+    # failing an import that ignored it before.
+    first_extra = len(_BARS_REQUIRED_COLUMNS) + len(optional)
+    for i, name in enumerate(extra, start=first_extra):
+        if table.schema.field(i).type != pa.float64():
+            table = table.set_column(
+                i,
+                pa.field(name, pa.float64()),
+                table.column(i).cast(pa.float64(), safe=False),
             )
 
     if table.num_rows == 0:
@@ -2163,6 +2207,16 @@ def import_dataframe(
     ``ask`` but no ``spread``, the spread is derived as ``ask - bid``. Bars
     that carry quotes get real ``execution_price="MidPrice"`` fills and real
     per-bar spread costs; bars without them fall back to the close, as before.
+
+    Every other numeric column (float or integer) is kept too, as a float
+    column of the same name, missing values allowed: a funding rate, a swap
+    rate, any number you have per bar. A run reads it by name, in a strategy
+    with ``col("funding_rate")`` and in the fees with
+    ``FeeConfig(funding_rate_column="funding_rate")``. Text, category, date
+    and boolean columns (a ``symbol`` column, say) are left out. Importing
+    more bars of a symbol keeps the columns already stored: a column the new
+    rows lack stays as it was on the bars they overlap, and is empty on the
+    bars they add.
 
     Example::
 
@@ -2204,8 +2258,8 @@ def _bars_from_file(path) -> Any:
     """The bar columns of an Arrow IPC / Feather or Parquet file, as a pyarrow Table.
 
     An uncompressed Arrow file is memory-mapped, so its columns are read in place
-    and the operating system pages in only what a run touches. Parquet is decoded,
-    its other columns skipped.
+    and the operating system pages in only what a run touches. Parquet is decoded:
+    the bar columns and the other numeric ones, its other columns skipped.
     """
     import pyarrow as pa
     from pathlib import Path
@@ -2217,9 +2271,12 @@ def _bars_from_file(path) -> Any:
     if suffix == ".parquet":
         import pyarrow.parquet as pq
 
-        names = pq.read_schema(path).names
         wanted = _BARS_REQUIRED_COLUMNS + _BARS_OPTIONAL_COLUMNS
-        return pq.read_table(path, columns=[c for c in names if c in wanted])
+        columns = [
+            f.name for f in pq.read_schema(path)
+            if f.name in wanted or _is_extra_bar_column(f.name, f.type)
+        ]
+        return pq.read_table(path, columns=columns)
     if suffix in (".arrow", ".feather", ".ipc"):
         return pa.ipc.open_file(pa.memory_map(str(path), "r")).read_all()
     if suffix == ".arrows":
@@ -2265,7 +2322,9 @@ def from_bars(
         data: A pandas or polars DataFrame, a pyarrow Table or RecordBatch, a dict
             of columns, or the path of a file: ``.arrow``, ``.feather``, ``.ipc``,
             ``.arrows`` or ``.parquet``. Or, with ``symbol`` left out, a dict from
-            ticker to any of these. Columns are those of :func:`import_dataframe`;
+            ticker to any of these. Columns are those of :func:`import_dataframe`,
+            extra numeric ones included (a funding rate the fees name with
+            ``funding_rate_column``, a series a strategy reads with ``col``);
             rows must be strictly increasing in time, and anything else is refused
             naming the row.
         symbol: Ticker of the series. Symbols take the ids 1, 2, ... in the order

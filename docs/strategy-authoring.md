@@ -4403,6 +4403,22 @@ mbt.FeeConfig(
 )
 ```
 
+`funding_rate_column` names a column of the bars holding each bar's funding
+rate. `mbt.import_dataframe` and `mbt.from_bars` keep every numeric column of
+the frame besides the price and volume ones, so the rate goes in with the bars:
+
+```python
+df["funding_rate"] = rates   # one rate per bar, NaN where there is none
+store = mbt.import_dataframe(df, symbol="BTCUSDT", symbol_id=1,
+                             asset_class="crypto_perp")
+config.fees = mbt.FeeConfig(maker_fee_bps=2.0, taker_fee_bps=5.0,
+                            funding_rate_column="funding_rate")
+```
+
+A bar without a rate books no funding. A strategy reads the same column with
+`col("funding_rate")`. Text, category, date and boolean columns of the frame
+are left out.
+
 A negative `maker_fee_bps` or `taker_fee_bps` is a rebate (an exchange that pays
 its makers): the fee of a fill is negative and the cash is credited with it.
 `min_fee` is the floor of a commission, a fee of zero or more; it never lifts a

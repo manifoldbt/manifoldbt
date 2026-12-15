@@ -36,9 +36,9 @@ strategy once, in a fluent Python DSL, and hand it to the engine: the whole
 backtest then runs in Rust, signals, fills, fees, slippage, funding and equity
 included. Python stays out of the hot loop.
 
-- **Fast.** 10 million bars with a full performance summary in **<!-- bench:fast_mbt -->235 ms<!-- /bench:fast_mbt -->**,
-  where vectorbt takes <!-- bench:fast_vbt -->100 s<!-- /bench:fast_vbt -->. 10,000 parameter sets over 200,000 bars in
-  **<!-- bench:fast_sweep_time -->2.5 s<!-- /bench:fast_sweep_time --> inside <!-- bench:fast_sweep_mem -->341 MB<!-- /bench:fast_sweep_mem -->**. Measured on a standard 4-vCPU GitHub runner,
+- **Fast.** 10 million bars with a full performance summary in **<!-- bench:fast_mbt -->233 ms<!-- /bench:fast_mbt -->**,
+  where vectorbt takes <!-- bench:fast_vbt -->84.5 s<!-- /bench:fast_vbt -->. 10,000 parameter sets over 200,000 bars in
+  **<!-- bench:fast_sweep_time -->3.7 s<!-- /bench:fast_sweep_time --> inside <!-- bench:fast_sweep_mem -->339 MB<!-- /bench:fast_sweep_mem -->**. Measured on a standard 4-vCPU GitHub runner,
   [every run linked](#performance).
 - **Checked.** Every benchmark workload must match vectorbt's results before it
   is timed, in public CI, and a workload the engines disagree on gets no timing
@@ -170,12 +170,12 @@ and only then reports how long each took.
 ```text
 SMA crossover with drawdown, Sharpe, Sortino and volatility, 10M bars
   Manifold-BT  ▏                                                  0.23 s
-  raptorbt     ▊                                                   1.5 s
-  vectorbt     ████████████████████████████████████████████████   100.3 s
+  raptorbt     ▊                                                   1.3 s
+  vectorbt     ████████████████████████████████████████████████   84.5 s
 
 Parameter sweep, 10,000 combinations over 200,000 bars
-  Manifold-BT  █▎                                                  2.5 s
-  raptorbt     ████████████████████████████████████████████████   97.7 s
+  Manifold-BT  █▎                                                  3.7 s
+  raptorbt     ████████████████████████████████████████████████   139.8 s
   vectorbt     not run: it materialises every combination, this grid needs tens of GB
 ```
 
@@ -183,8 +183,8 @@ Parameter sweep, 10,000 combinations over 200,000 bars
 
 <!-- bench:run -->
 
-**[Run 46468030681](https://github.com/manifoldbt/manifoldbt/actions/runs/46468030681)**:
-Linux x86_64, 4 vCPU, Python 3.12, manifoldbt 0.36.0, vectorbt 0.28.4,
+**[Run 49412123557](https://github.com/manifoldbt/manifoldbt/actions/runs/49412123557)**:
+Linux x86_64, 4 vCPU, Python 3.12, manifoldbt 0.36.1, vectorbt 0.28.4,
 raptorbt 0.9.0. Seven interleaved repetitions, medians
 reported; the ratio is the median of the per-repetition ratios. All five rows below agree with vectorbt exactly (relative tolerance 1e-9).
 These figures are regenerated from the latest published run at each release; the
@@ -197,11 +197,11 @@ newest run is always the one on [manifoldbt.com/benchmarks](https://www.manifold
 
 | Workload | Bars | Manifold-BT | vectorbt | raptorbt |
 |---|---:|---:|---:|---:|
-| SMA 30/150 crossover | 10M | **223 ms** | 25.2 s (×113.1) | 1.49 s (×6.7) |
-| ...plus drawdown, Sharpe, Sortino, volatility | 10M | **235 ms** | 100 s (**×428**) | 1.49 s (×6.4) |
-| ...with a 5 bps fee and 2 bps slippage | 10M | **305 ms** | 25.9 s (×85.3) | not supported |
-| EMA 12/26 + RSI(14) filter, 5 bps fee | 1M | **42 ms** | 2.34 s (×53.8) | not supported |
-| Five assets in one book, 5 bps fee | 1M | **129 ms** | 2.54 s (×19.8) | not supported |
+| SMA 30/150 crossover | 10M | **220 ms** | 21.0 s (×96.6) | 1.24 s (×5.7) |
+| ...plus drawdown, Sharpe, Sortino, volatility | 10M | **233 ms** | 84.5 s (**×366**) | 1.26 s (×5.4) |
+| ...with a 5 bps fee and 2 bps slippage | 10M | **304 ms** | 21.8 s (×72.2) | not supported |
+| EMA 12/26 + RSI(14) filter, 5 bps fee | 1M | **57 ms** | 2.03 s (×32.4) | not supported |
+| Five assets in one book, 5 bps fee | 1M | **123 ms** | 2.32 s (×18.5) | not supported |
 
 <!-- /bench:table -->
 
@@ -219,10 +219,10 @@ of an empty cell.
 
 | Bars | Combinations | Manifold-BT | vectorbt | raptorbt |
 |---:|---:|---:|---:|---:|
-| 20,000 | 5,000 | **0.15 s**, 38 MB | 5.32 s, 2.5 GB | 3.41 s, 40 MB |
-| 20,000 | 20,000 | **0.64 s**, 70 MB | not run | 13.2 s, 65 MB |
-| 200,000 | 10,000 | **2.53 s**, 341 MB | not run | 97.7 s, 370 MB |
-| 200,000 | 150,000 | **51.2 s**, 755 MB | not run | not run |
+| 20,000 | 5,000 | **0.24 s**, 34 MB | 4.18 s, 2.5 GB | 5.30 s, 36 MB |
+| 20,000 | 20,000 | **0.93 s**, 92 MB | not run | 20.7 s, 63 MB |
+| 200,000 | 10,000 | **3.75 s**, 339 MB | not run | 140 s, 370 MB |
+| 200,000 | 150,000 | **76.0 s**, 749 MB | not run | not run |
 
 <!-- /bench:sweeps -->
 
@@ -237,14 +237,14 @@ does not. The sweep job runs on Pro.
 
 - **On a single backtest, the gap to raptorbt is a single-digit factor, not
   orders of magnitude.** Both are compiled engines; the large ratios in the first table
-  are against vectorbt. The <!-- bench:sweep_raptor_range -->×21 to ×39<!-- /bench:sweep_raptor_range --> on sweeps is a different story: raptorbt
+  are against vectorbt. The <!-- bench:sweep_raptor_range -->×22 to ×37<!-- /bench:sweep_raptor_range --> on sweeps is a different story: raptorbt
   has no fan-out API, so its sweep is a Python loop paying a full backtest per
   combination.
-- **Multi-asset is the smallest lead over vectorbt (<!-- bench:multi_vbt -->×19.8<!-- /bench:multi_vbt -->).** Broadcasting a
+- **Multi-asset is the smallest lead over vectorbt (<!-- bench:multi_vbt -->×18.5<!-- /bench:multi_vbt -->).** Broadcasting a
   column per asset is close to free for vectorbt, while walking five books is
   not free for anything.
-- **On a stop-loss/take-profit bracket, raptorbt comes closest** (<!-- bench:bracket_raptor_1m -->×1.4<!-- /bench:bracket_raptor_1m --> at 1M
-  bars, <!-- bench:bracket_raptor_10m -->×3.3<!-- /bench:bracket_raptor_10m --> at 10M). Deciding which side triggers first inside a bar is a
+- **On a stop-loss/take-profit bracket, raptorbt comes closest** (<!-- bench:bracket_raptor_1m -->×1.3<!-- /bench:bracket_raptor_1m --> at 1M
+  bars, <!-- bench:bracket_raptor_10m -->×3.1<!-- /bench:bracket_raptor_10m --> at 10M). Deciding which side triggers first inside a bar is a
   sequential walk in both engines. That workload is also not in the table
   above: the engines disagree on whether to re-enter on the bar a bracket
   closes, so its timing sits in the benchmark's annex with the cause written
