@@ -265,6 +265,58 @@ def _latency_nanos(key: str, raw: Any) -> int:
 _normalise_latency = latency
 
 
+_CALENDAR_PERIODS = ("week", "month", "quarter", "year")
+
+
+def rebalance(value: Any) -> Any:
+    """``execution.rebalance`` as the engine reads it: the two keys checked,
+    every refusal naming what to write instead."""
+    from .expr import _interval_to_nanos
+
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise TypeError(
+            "execution.rebalance takes a dict: "
+            '{"every": "month"}, {"drift": 0.05}, or both keys together'
+        )
+    unknown = set(value) - {"every", "drift"}
+    if unknown:
+        raise TypeError(
+            f"unknown rebalance key(s) {sorted(map(str, unknown))}: execution.rebalance "
+            'takes "every" (the calendar) and "drift" (the band around the target)'
+        )
+    out = {k: v for k, v in value.items() if v is not None}
+    if not out:
+        raise ValueError(
+            "execution.rebalance says neither when nor how far: set \"every\", "
+            '"drift", or both'
+        )
+    if "every" in out:
+        every = out["every"]
+        nanos = None if isinstance(every, str) else _interval_to_nanos(every)
+        if every not in _CALENDAR_PERIODS and not (nanos and nanos > 0):
+            raise ValueError(
+                "execution.rebalance.every takes a duration (Interval.days(1), "
+                'Interval.hours(4)) or one of "week", "month", "quarter", "year", '
+                f"got {every!r}"
+            )
+    if "drift" in out:
+        drift = out["drift"]
+        if isinstance(drift, bool) or not isinstance(drift, (int, float)):
+            raise TypeError(f"execution.rebalance.drift takes a number, got {drift!r}")
+        if not 0.0 < drift < 1.0:
+            raise ValueError(
+                "execution.rebalance.drift is a fraction of equity between 0 and 1 "
+                f"(0.05 for five points of weight), got {drift!r}"
+            )
+        out["drift"] = float(drift)
+    return out
+
+
+_normalise_rebalance = rebalance
+
+
 # The keys a service rule of the caller's own accepts, and the two it is
 # refused for.
 _CUSTOM_FILL_KEYS = {"fill", "override_traverse"}
@@ -562,6 +614,32 @@ class ExecutionConfig:
     """When True, the signal is treated as a delta to ADD to the current position
     each bar (pyramiding), instead of a target position. Works with any sizing mode.
     Signal: 0.0 = go flat, NaN/None = hold, nonzero = add to position."""
+    rebalance: Optional[dict] = None
+    """Bring positions back to a target that has not moved.
+
+    An order goes out when the target CHANGES. A constant target of 0.6 buys
+    once and then lives with whatever the price makes of it. With this setting
+    the weights are brought back to their targets::
+
+        {"every": "month"}                  # first signal bar of each month
+        {"every": Interval.days(5)}         # every five days
+        {"drift": 0.05}                     # as soon as a weight is more than
+                                            # five points away from its target
+        {"every": "month", "drift": 0.05}   # looked at monthly, sent only if
+                                            # a weight left the band
+
+    ``every`` takes "week" (from Monday), "month", "quarter", "year" or an
+    ``Interval``, all cut in UTC. The whole book is brought back together,
+    whichever symbol left the band. The rule reads the closes of the signal
+    bar, and its orders follow ``signal_delay``, ``execution_price``, fees and
+    slippage like any other; they leave the stop-loss, the take-profit and the
+    trailing stop of the position where they are.
+
+    None (the default) is the run the engine always did. Not available with
+    ``position_sizing_mode="Units"``, ``pyramiding`` or ``fill_model.queue``.
+    Both keys can be swept: ``execution_grid={"rebalance.drift": [0.02, 0.05]}``.
+    See "Bringing weights back to their target" in the strategy authoring
+    guide."""
     fill_model: Optional[dict] = None
     """Fill model configuration. None = Rust defaults (atomic fill, single point).
     Example: {"max_participation_rate": 0.1, "intra_bar_price": "TypicalPrice"}
@@ -766,6 +844,9 @@ class ExecutionConfig:
             "position_sizing_mode": self.position_sizing_mode,
             "pyramiding": self.pyramiding,
         }
+        # Written only when asked for, like the marks and the round trip below.
+        if self.rebalance is not None:
+            d["rebalance"] = _normalise_rebalance(self.rebalance)
         if self.fill_model is not None:
             d["fill_model"] = _normalise_fill_model(self.fill_model)
         if self.fill_resolution is not None:

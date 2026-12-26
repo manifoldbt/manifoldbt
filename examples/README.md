@@ -119,7 +119,7 @@ The self-contained and synthetic examples need none of this.
 | 08 | `08_sweep_2d_heatmap.py` | a two-parameter sweep, read as a surface | shared store |
 | 09 | `09_surface_3d.py` | the same surface in three dimensions | shared store |
 | 10 | `10_monte_carlo.py` | bootstrap resampling, rare-event metrics | shared store |
-| 11 | `11_portfolio.py` | several strategies in one book, rebalancing | shared store |
+| 11 | `11_portfolio.py` | several strategies, each on its share of the capital | shared store |
 | 12 | `12_diagnostics.py` | look-ahead, exposure, risk checks | shared store |
 | 13 | `13_stochastic_simulation.py` | SDE paths from the expression DSL | synthetic |
 | 14 | `14_multi_timeframe.py` | higher timeframes, and how periods count | shared store |

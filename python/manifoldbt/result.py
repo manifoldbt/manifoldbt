@@ -39,6 +39,19 @@ class Result:
         """Access the underlying Rust ``BacktestResult`` directly."""
         return self._raw
 
+    @property
+    def per_strategy(self) -> Optional[Dict[str, Dict[str, Any]]]:
+        """Each strategy of a :func:`run_portfolio`, by name; ``None`` on any
+        other run.
+
+        In the order of the portfolio, each with its ``name``, its
+        ``trade_count``, its ``final_capital`` and its ``equity_curve``, all of
+        them on its own share of the capital: the curves add up to
+        ``result.equity_curve``. A second strategy of the same name is listed
+        as ``"name (2)"``.
+        """
+        return self._per_strategy
+
     # ------------------------------------------------------------------
     # DataFrame conversion
     # ------------------------------------------------------------------

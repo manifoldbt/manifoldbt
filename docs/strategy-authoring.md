@@ -286,6 +286,7 @@ trend = fast - slow
 spread = close / (pair_close + mbt.lit(1e-12))   # mbt.lit() for constants in arithmetic
 signal = -spread_z * mbt.lit(0.05)                # negation + scaling
 dev2 = (close - sma(close, 20)) ** 2              # a literal integer power
+gap = abs(fast - slow)                            # absolute value, same as abs_val()
 ```
 
 > **Note:** `mbt.lit()` is needed for constants in arithmetic (`close + mbt.lit(1e-12)`). Numbers auto-coerce inside `mbt.when()`.
@@ -467,7 +468,8 @@ Interval.trades()      # one row per trade -- see The Trade Clock
 ```
 
 Anything below one minute is a Pro step; Community simulates at one minute at
-the finest. `bar_interval` is one minute when left out.
+the finest. The same goes for `resample_to` and `extra_timeframes`.
+`bar_interval` is one minute when left out.
 
 ### Accuracy mode
 
@@ -498,8 +500,56 @@ mbt.ExecutionConfig(
     allow_fractional=True,             # allow fractional units
     position_sizing_mode="FractionOfEquity",
     pyramiding=False,                  # True = signal is delta, not target
+    rebalance=None,                    # {"every": "month"}, {"drift": 0.05}
 )
 ```
+
+### Bringing weights back to their target
+
+An order goes out when the target **changes**. A target that stays the same
+sends one order, and the position then drifts with the price: `size(0.6)` on
+every bar buys 60% once, not 60% on every bar. `execution.rebalance` asks for
+the constant-weight reading instead:
+
+```python
+mbt.ExecutionConfig(signal_delay=1, rebalance={"every": "month"})
+mbt.ExecutionConfig(signal_delay=1, rebalance={"every": Interval.days(5)})
+mbt.ExecutionConfig(signal_delay=1, rebalance={"drift": 0.05})
+mbt.ExecutionConfig(signal_delay=1, rebalance={"every": "quarter", "drift": 0.05})
+```
+
+- **`every`** is a calendar: `"week"` (from Monday), `"month"`, `"quarter"`,
+  `"year"`, or an `Interval`. The first signal bar of each period is a
+  rebalancing date, in UTC. A market closed on the 1st rebalances on its first
+  bar after it. An `Interval` is counted from 1970-01-01, not from the first
+  bar of the run.
+- **`drift`** is a band, as a fraction of equity: with `0.05`, a weight of 0.60
+  is left alone between 0.55 and 0.65. It is measured on every signal bar.
+- **Both together**: the band is measured on the dates only.
+
+What happens then:
+
+- the **whole book** is brought back, every symbol to its own target, whichever
+  one left the band. Trimming only the one that drifted would leave its
+  proceeds in cash and the others under their weight;
+- the decision reads the closes of the **signal bar**, and the order follows
+  `signal_delay`, `execution_price`, fees and slippage like any other. With
+  `signal_delay=1`, the first bar of the month decides and the next one trades;
+- it is the same trade, not a new one: the stop-loss, the take-profit and the
+  trailing stop stay at the levels the entry set, on the new quantity;
+- the band is measured against what the engine aims at, so a weight held down
+  by `max_position_pct`, or rounded by `allow_fractional=False`, is not a drift;
+- a symbol whose target is on hold (`mbt.hold()`, NaN) on the date is brought
+  back when its target is stated again. A resting entry order or a fill spread
+  over several bars finishes first.
+
+A target that moves still sends its own order at once, on a date or not. Both
+keys can be swept: `execution_grid={"rebalance.drift": [0.02, 0.05, 0.10]}`.
+
+The setting needs a weight to come back to. It is refused with
+`position_sizing_mode="Units"`, with `pyramiding`, with `fill_model.queue`, and
+by a strategy that quotes. It applies inside one run: the legs of a
+`run_portfolio` are not rebalanced against each other.
 
 ### Filling at a computed level
 
@@ -558,7 +608,32 @@ of 50% buys 50% of the equity at the opening print, whatever the bar does
 afterwards. An open that is missing (NaN) falls back to the close for the fill
 and for the sizing alike.
 
-What this rule does not cover:
+**The open comes before the rest of the bar.** A market order that fills at the
+open is booked before anything the same bar can trigger afterwards, which is the
+order the market plays them in:
+
+- a signal exit due at the open leaves at the open, even when the bar goes on to
+  touch the stop-loss, the take-profit or the trailing stop. An order that
+  reduces the position leaves its remainder exposed to them, a reversal exposes
+  the new position;
+- a stop, a target or a liquidation that closes the position later in the bar
+  does not re-enter at the open that is already past: if the target still holds,
+  the order goes out at the next open;
+- a position opened at the open is exposed to the whole bar, liquidation
+  included, and its trailing stop follows from that bar on.
+
+Exits come first, as with every other execution price, when the order does not
+fill at the open: a missing open, a bar skipped by `skip_gap_bars`, an
+`intra_bar_price` other than the default, or an `execution.latency`, which moves
+the order inside the bar.
+
+Up to 0.36.2 the exits of the bar were resolved first under `AtOpen` too: a
+signal exit due at the open could be replaced by a stop touched later in the
+bar, and a position stopped out could be bought back at the open of the bar that
+had just stopped it. Backtests that combine `AtOpen` with exit orders give
+different results in later versions.
+
+What the sizing rule does not cover:
 
 - a resting entry order (`limit_entry`, `stop_entry`) keeps its own rule: the
   close, or its own level with `size_at_fill_price`. An order that only reduces
@@ -4100,6 +4175,7 @@ Refused by name, before anything is loaded:
   the strategy sees and acts), and every setting of the bar engine a quote has
   no use for, each named with its reason: `resample_to`, `accuracy`,
   `extra_timeframes`, `exo_data`, `position_sizing_mode`, `pyramiding`,
+  `rebalance`,
   `max_position_pct`, `allow_short=False`, `execution_price`,
   `execution.orders`, `tick_size` (the symbol's own tick, read from the
   store, applies; round in the expression with `.round_to(tick)` to choose the
@@ -4456,8 +4532,10 @@ strategy = (
 Orders travel with the strategy, so they apply wherever it runs: `run`,
 `run_batch`, `run_sweep` and `run_portfolio`.
 
-On bars, the legs are checked from the bar after the entry on, the stop first
-when one bar reaches both:
+On bars, the legs are checked from the bar after the entry on (from the entry bar
+itself when the entry fills before its close), the stop first when one bar
+reaches both. Under `AtOpen`, the orders due at the open of a bar are filled
+before its legs are checked, see [Filling at the open](#filling-at-the-open):
 
 | leg | fills when | fill price | costs |
 |---|---|---|---|
@@ -4476,6 +4554,15 @@ and the portfolio equity is the sum of the legs. Two consequences:
 the default `FractionOfEquity` sizing each leg compounds on its own. Set
 `position_sizing_mode="FractionOfInitialCapital"` when the portfolio must
 equal the sum of its legs run separately.
+
+Nothing acts across the legs while they run. A portfolio that sets
+`max_drawdown`, `strategy_kill_switch`, `max_gross_exposure`,
+`max_net_exposure`, `rebalance_periodic` or `rebalance_threshold` is refused
+by `run_portfolio`, rather than returned with a curve they did not touch.
+
+`result.per_strategy` gives each leg on its own, by strategy name:
+`final_capital`, `trade_count` and `equity_curve`. The curves add up to
+`result.equity_curve`.
 
 ### What each order accepts
 
@@ -4609,7 +4696,9 @@ A stop, target or trailing exit closes the position inside a bar. With
 **that bar's** close and rests from the following bar on: none is matched
 against the exit bar, since at the close it would have been read from the
 position was still open. A market entry, which needs no resting order,
-re-enters at the exit bar's close, as it always has.
+re-enters at the exit bar's close, as it always has. Under `AtOpen` the open of
+the exit bar is already past when the bracket fires, so it re-enters at the next
+open.
 
 ### Resting on the venue's tick grid
 
@@ -4894,7 +4983,19 @@ ratio = close / (pair_close + mbt.lit(1e-12))
 
 > **A referenced symbol trades.** A symbol that only `symbol_ref()` names joins the run as a member and follows its own target, and `run()` warns when it does. To read it without trading it, keep it flat in the sizing rule, with `col("symbol_id")`.
 
-> **Important:** Expressions using `symbol_ref()` must be registered as named signals (`.signal("name", expr)`), not passed directly to `.size()`. The multi-pass evaluator needs named signals to route cross-asset data correctly.
+A reference goes anywhere an expression goes, `.size()` included. Named as a signal, it is read like any other signal, by the sizing rule and by other signals, and `symbol_ref()` can itself name a signal rather than a bar column:
+
+```python
+strategy = (
+    mbt.Strategy.create("pair")
+    .signal("ratio", close / mbt.symbol_ref("ETHUSDT", "close"))
+    .signal("z", mbt.col("ratio").zscore(50))          # reads the signal above
+    .signal("eth_z", mbt.symbol_ref("ETHUSDT", "z"))   # the "z" of ETHUSDT
+    .size(mbt.when(mbt.col("z") > 2.0, -0.5, 0.0))
+)
+```
+
+The second argument is a name, not an expression: to reference something computed, name it as a signal first. Up to 0.36.2 only the sizing rule could read such a signal; another signal reading it stopped the run on `unknown input column`.
 
 ```python
 # Required: symbol_names mapping
@@ -5183,7 +5284,19 @@ state, and unlike `mbt.hold()` it composes with a regime filter -- see
 
 These read the whole universe at one timestamp, so their argument must be a
 column or a named signal — not a sub-expression. Define the sub-expression as
-its own signal first.
+its own signal first. For the same reason the function is the whole signal: to
+threshold or scale its result, read it by name in another signal or in the
+sizing rule.
+
+```python
+strategy = (
+    mbt.Strategy.create("momentum_top")
+    .signal("mom", close.pct_change(20))
+    .signal("rank", mbt.col("mom").cs_rank())
+    .signal("pos", mbt.when(mbt.col("rank") > 0.8, 0.1, 0.0))
+    .size(mbt.col("pos"))
+)
+```
 
 | Function | Description |
 |----------|-------------|

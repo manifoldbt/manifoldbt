@@ -7,12 +7,10 @@ Example::
         .strategy(trend_strategy, weight=0.4)
         .strategy(mr_strategy, weight=0.3)
         .strategy(arb_strategy, weight=0.3)
-        .max_drawdown(pct=20.0)
-        .max_gross_exposure(pct=150.0)
-        .rebalance_periodic(every_n_bars=30)
     )
 
     result = mbt.run_portfolio(portfolio, config, store)
+    result.per_strategy[trend_strategy.name]["final_capital"]
 """
 from __future__ import annotations
 
@@ -21,9 +19,25 @@ from typing import Any, Dict, List, Optional
 
 from manifoldbt.strategy import Strategy
 
+# The builder method behind each setting that ``run_portfolio`` refuses.
+_UNAPPLIED = {
+    "MaxDrawdown": "max_drawdown",
+    "StrategyKillSwitch": "strategy_kill_switch",
+    "MaxGrossExposure": "max_gross_exposure",
+    "MaxNetExposure": "max_net_exposure",
+    "Periodic": "rebalance_periodic",
+    "Threshold": "rebalance_threshold",
+}
+
 
 class Portfolio:
-    """Fluent builder for multi-strategy portfolio definitions."""
+    """Fluent builder for multi-strategy portfolio definitions.
+
+    :func:`run_portfolio` runs each strategy alone on its share of the capital
+    and adds the equity curves up at the end. The risk rules and the
+    rebalancing act on strategies that are still running, so it does not apply
+    them: it refuses a portfolio that sets one.
+    """
 
     def __init__(self) -> None:
         self._strategies: List[Dict[str, Any]] = []
@@ -66,6 +80,9 @@ class Portfolio:
     def max_drawdown(self, pct: float) -> "Portfolio":
         """Kill all positions if portfolio drawdown exceeds threshold.
 
+        Refused by :func:`run_portfolio`, which does not apply it. The drawdown
+        of a run is in ``result.metrics["max_drawdown"]``.
+
         Args:
             pct: Maximum drawdown percentage (e.g. 20.0 = -20%).
         """
@@ -77,6 +94,9 @@ class Portfolio:
 
     def strategy_kill_switch(self, strategy: str, max_loss_pct: float) -> "Portfolio":
         """Kill a specific strategy if its P&L drops below threshold.
+
+        Refused by :func:`run_portfolio`, which does not apply it. A
+        ``stop_loss`` on the strategy itself does apply.
 
         Args:
             strategy: Strategy name.
@@ -92,6 +112,10 @@ class Portfolio:
     def max_gross_exposure(self, pct: float) -> "Portfolio":
         """Cap total gross exposure as fraction of equity.
 
+        Refused by :func:`run_portfolio`, which does not apply it.
+        ``max_position_pct`` in the execution config does apply, to each
+        strategy on its own equity.
+
         Args:
             pct: Maximum gross exposure percentage (e.g. 150.0 = 1.5x leverage).
         """
@@ -103,6 +127,8 @@ class Portfolio:
 
     def max_net_exposure(self, pct: float) -> "Portfolio":
         """Cap total net exposure as fraction of equity.
+
+        Refused by :func:`run_portfolio`, which does not apply it.
 
         Args:
             pct: Maximum net exposure percentage (e.g. 50.0 = 50% net long/short).
@@ -118,6 +144,8 @@ class Portfolio:
     def rebalance_periodic(self, every_n_bars: int) -> "Portfolio":
         """Rebalance allocations back to target weights every N bars.
 
+        Refused by :func:`run_portfolio`, which does not apply it.
+
         Args:
             every_n_bars: Rebalance interval in bars.
         """
@@ -130,6 +158,8 @@ class Portfolio:
     def rebalance_threshold(self, drift_pct: float) -> "Portfolio":
         """Rebalance when any strategy's weight drifts > threshold from target.
 
+        Refused by :func:`run_portfolio`, which does not apply it.
+
         Args:
             drift_pct: Maximum drift percentage before rebalancing.
         """
@@ -140,9 +170,14 @@ class Portfolio:
         return self
 
     def no_rebalance(self) -> "Portfolio":
-        """Never rebalance — allocations drift with P&L."""
+        """Never rebalance: allocations drift with P&L. This is the default."""
         self._rebalance = {"type": "None"}
         return self
+
+    def _unapplied(self) -> List[str]:
+        """The calls made on this builder that ``run_portfolio`` does not apply."""
+        kinds = [rule["type"] for rule in self._risk_rules] + [self._rebalance["type"]]
+        return list(dict.fromkeys(_UNAPPLIED[k] for k in kinds if k in _UNAPPLIED))
 
     # -- Serialization --------------------------------------------------------
 

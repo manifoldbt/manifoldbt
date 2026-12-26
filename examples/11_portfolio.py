@@ -1,10 +1,8 @@
-"""Multi-Strategy Portfolio -- combine strategies with risk management.
+"""Multi-Strategy Portfolio -- several strategies, each on its share of the capital.
 
 Demonstrates:
   - Portfolio builder with weighted strategies
   - Importing strategies from separate files
-  - Risk rules (max drawdown, gross exposure cap)
-  - Periodic rebalancing
   - Per-strategy breakdown
 
 Data: shared store — real market data from `data/` (see examples/README.md)
@@ -35,9 +33,6 @@ portfolio = (
     mbt.Portfolio()
     .strategy(strategy_a, weight=0.6)
     .strategy(strategy_b, weight=0.4)
-    .max_drawdown(pct=20.0)
-    .max_gross_exposure(pct=150.0)
-    .rebalance_periodic(every_n_bars=30)
 )
 
 # -- Config -------------------------------------------------------------------
@@ -68,6 +63,12 @@ if __name__ == "__main__":
     elapsed = time.perf_counter() - t0
 
     print(result.summary())
+
+    # What each strategy made of its share of the capital.
+    print(f"\n  {'Strategy':<22s} {'Final capital':>14s} {'Trades':>7s}")
+    for name, leg in result.per_strategy.items():
+        print(f"  {name:<22s} {leg['final_capital']:>14,.2f} {leg['trade_count']:>7d}")
+
     print(f"\nElapsed: {elapsed:.3f}s")
 
     if plots_available():

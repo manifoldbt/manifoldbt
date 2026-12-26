@@ -2521,6 +2521,9 @@ def _execution_grid_json(execution_grid) -> str:
     boundary because they are Python's alone: an ``Interval`` written as a
     duration becomes its nanoseconds, and a grid that is not a mapping of
     lists is refused before it becomes a JSON object with nothing in it.
+
+    The two keys of ``rebalance`` are the exception: ``every`` is a period, not
+    a delay, so its ``Interval`` stays one, checked as the config checks it.
     """
     if not execution_grid:
         return "{}"
@@ -2530,6 +2533,7 @@ def _execution_grid_json(execution_grid) -> str:
             'values: {"fill_model.queue.assumed_queue": [1, 2, 5], '
             '"latency.order": [Interval.millis(0), Interval.millis(20)]}'
         )
+    from manifoldbt.config import _normalise_rebalance
     from manifoldbt.expr import _interval_to_nanos
 
     out = {}
@@ -2540,7 +2544,14 @@ def _execution_grid_json(execution_grid) -> str:
                 f"{type(values).__name__}"
             )
         converted = []
+        rebalance_key = {"rebalance.every": "every", "rebalance.drift": "drift"}.get(path)
         for v in values:
+            if rebalance_key and v is not None:
+                converted.append(_normalise_rebalance({rebalance_key: v})[rebalance_key])
+                continue
+            if path == "rebalance" and v is not None:
+                converted.append(_normalise_rebalance(v))
+                continue
             nanos = _interval_to_nanos(v) if isinstance(v, dict) else None
             converted.append(nanos if nanos is not None else v)
         if not converted:
@@ -3824,7 +3835,25 @@ def run_portfolio(
     Returns:
         A :class:`Result` with combined portfolio metrics. Access per-strategy
         breakdown via ``result.per_strategy``.
+
+    Raises:
+        ConfigError: The portfolio sets a risk rule or a rebalancing. Each leg
+            runs alone to its end, so neither would change the result.
     """
+    unapplied = portfolio._unapplied()
+    if unapplied:
+        # Here and not only in the engine: before the config is resolved, and
+        # as the `ConfigError` it is (`_classify_error` sorts by keywords).
+        calls, them = ("this call", "it") if len(unapplied) == 1 else ("these calls", "them")
+        raise ConfigError(
+            f"run_portfolio does not apply {', '.join(f'{n}()' for n in unapplied)}: "
+            "each strategy runs alone on its share of the capital and the equity "
+            "curves are added at the end, so nothing moves capital between them, "
+            f"caps them or stops them on the way. Remove {calls} from the Portfolio: "
+            f"the result is the same without {them}. Each strategy can still carry "
+            "its own limits: stop_loss(), take_profit(), trailing_stop(), and "
+            "max_position_pct in the execution config."
+        )
     try:
         config = _prepare_config(config, None, store)
         raw_combined, per_strategy_info = _run_portfolio_native(
@@ -4034,8 +4063,13 @@ pos  = mbt.when(z >= mbt.lit(2.0), mbt.lit(-1.0),
 strat = (mbt.Strategy.create("name")
          .signal("position", pos)     # signals are named series
          .size(pos))                  # target fraction of equity; +long / -short
+# An order goes out when the target CHANGES: a constant size(0.6) buys once, then
+# drifts. Constant weights: ExecutionConfig(rebalance={"every": "month"}), or
+# {"drift": 0.05}, or both.
 other = mbt.symbol_ref("ETHUSDT", "close")   # cross-asset reference; auto-wired by run()
 z     = (mbt.col("close") / other).zscore(200)   # rolling ops are methods on expressions
+                                             # signals read each other by name, col("z"),
+                                             # those built on another symbol included
 
 Config
 ------
@@ -4128,9 +4162,14 @@ z-score of a constant has no value. Any other rule has to keep it flat itself.
 
 Cross-sectional (rank/zscore across the universe at each bar). The op must be
 the WHOLE signal -- the engine refuses anything wrapped around it rather than
-silently ignoring it, and a cross-sectional signal cannot feed another signal:
+silently ignoring it. Its input is a column or a signal, and other signals read
+its result by name:
 
-    strat = mbt.Strategy.create("xs").signal("pos", mbt.col("close").cs_zscore()).size(mbt.col("pos"))
+    strat = (mbt.Strategy.create("xs")
+             .signal("mom", mbt.col("close").pct_change(20))
+             .signal("z", mbt.col("mom").cs_zscore())          # or cs_rank(), cs_scale()
+             .signal("pos", mbt.when(mbt.col("z") > 1.0, 0.1, 0.0))
+             .size(mbt.col("pos")))
 
 Common errors
 -------------
@@ -4141,7 +4180,7 @@ Common errors
     per-symbol evaluator; use mbt.run() (it rewrites automatically) or qualify the
     reference as "provider:TICKER" with a dict universe.
 "cross-sectional op ... must be the whole signal"  -> give the cs op its own
-    signal; thresholding one is not supported (see the recipe above).
+    signal, and threshold that signal in another one (see the recipe above).
 "bar_interval below one minute requires a Pro license" -> sub-minute simulation is
     Pro; Community runs at one minute at the finest. A config that leaves
     bar_interval out runs at one minute.

@@ -187,6 +187,10 @@ def py_run_stochastic(
 def _usage_snapshot() -> Dict[str, Any]: ...
 def _flush_usage() -> None: ...
 
+# Run by atexit: from there on the engine's log records no longer reach
+# Python's `logging`.
+def _close_log_bridge() -> None: ...
+
 # Order-level simulation (manifoldbt.sim)
 
 class Market:

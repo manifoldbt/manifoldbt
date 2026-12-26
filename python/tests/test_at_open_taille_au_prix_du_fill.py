@@ -213,9 +213,9 @@ def test_a_reduction_with_an_entry_order_configured_is_sized_at_the_open():
 
 def test_a_stop_later_in_the_bar_does_not_size_the_order_filled_at_its_open():
     # Long 50% from day 1. Day 4 opens at 100 and its low hits a stop at 95.
-    # The re-entry decided on day 3's close fills at day 4's open, and must be
-    # sized on the equity standing at that open, the position still marked at
-    # 100, not on the cash the stop produced later in the bar.
+    # The add decided on day 3's close fills at day 4's open, before the stop,
+    # and must be sized on the equity standing at that open, 100,000, not on
+    # what the stop leaves later in the bar.
     opens = [100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
     closes = [100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
     lows = [99.0, 99.0, 99.0, 99.0, 90.0, 99.0]
@@ -224,11 +224,11 @@ def test_a_stop_later_in_the_bar_does_not_size_the_order_filled_at_its_open():
     result = bt.run(_strategy().stop_loss(pct=5.0), _config(df), store)
     t = result.trades_df()
     entries = t[t["exit_reason"] == 0][["quantity", "fill_price"]].values.tolist()
-    q1, _ = entries[0]
-    assert q1 == pytest.approx(0.5 * CAPITAL / 100.0, rel=1e-12)
-    # The stop takes the position out first, so the re-entry starts flat. It
-    # is sized on the equity at day 4's open, 100,000 (500 units at 100), not
-    # on the 97,500 left after the stop filled at 95: 800 units, not 780.
-    (q_re, p_re) = entries[1]
-    assert p_re == pytest.approx(100.0)
-    assert q_re == pytest.approx(0.8 * CAPITAL / 100.0, rel=1e-12)
+    # From 500 to 800 units at the open of day 4.
+    assert entries[0][0] == pytest.approx(0.5 * CAPITAL / 100.0, rel=1e-12)
+    assert entries[1] == pytest.approx([0.3 * CAPITAL / 100.0, 100.0], rel=1e-12)
+    # Then the stop, on the whole position.
+    stops = t[t["exit_reason"] != 0][["quantity", "fill_price"]].values.tolist()
+    assert stops[0] == pytest.approx([0.8 * CAPITAL / 100.0, 95.0], rel=1e-12)
+    # The re-entry waits for the next open: 80% of what the stop left.
+    assert entries[2] == pytest.approx([0.8 * (CAPITAL - 800 * 5.0) / 100.0, 100.0], rel=1e-12)

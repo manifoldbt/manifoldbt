@@ -420,6 +420,9 @@ class Expr:
     def __neg__(self) -> Expr:
         return Expr("Mul", Expr("Literal", -1.0), self)
 
+    def __abs__(self) -> Expr:
+        return Expr("Function", "abs", [self])
+
     def __pow__(self, exponent: Any, modulo: Any = None) -> Expr:
         return _power(self, exponent, modulo)
 
@@ -1221,6 +1224,9 @@ class MultiExpr(tuple):
 
     def __neg__(self) -> Any:
         self._reject_op("-")
+
+    def __abs__(self) -> Any:
+        self._reject_op("abs()")
 
     def __and__(self, other: Any) -> Any:
         self._reject_op("&")

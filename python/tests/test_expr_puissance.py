@@ -83,3 +83,22 @@ def test_une_base_litterale_a_la_puissance_d_une_expression_est_refusee():
 def test_pow_modulaire_refuse():
     with pytest.raises(TypeError, match="mod"):
         pow(X, 2, 3)
+
+
+# ---------------------------------------------------------------------------
+# Valeur absolue
+# ---------------------------------------------------------------------------
+
+
+def test_abs_est_abs_val():
+    from manifoldbt.indicators import abs_val
+
+    assert _j(abs(X)) == _j(abs_val(X))
+    assert _j(abs(X - Y) <= lit(0.5)) == _j(abs_val(X - Y) <= lit(0.5))
+
+
+def test_abs_d_un_groupe_de_series_est_refuse_par_son_nom():
+    from manifoldbt.indicators import macd
+
+    with pytest.raises(TypeError, match=r"abs\(\)"):
+        abs(macd(X, 12, 26, 9))

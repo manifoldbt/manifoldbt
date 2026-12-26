@@ -293,7 +293,8 @@ def test_un_funding_ne_se_paie_qu_une_fois_sur_la_grille_commune(tmp_path):
     cfg.fees = bt.FeeConfig(maker_fee_bps=0.0, taker_fee_bps=0.0,
                             funding_rate_column="funding_rate")
     avec = bt.run(strat, cfg, store)
-    assert len(avec.equity_curve) == 48
+    # Une ligne par heure de la grille commune, ou une par jour en Community.
+    assert len(avec.equity_curve) in (48, 3)
     paye = float(np.asarray(sans.equity_curve, dtype=float)[-1]
                  - np.asarray(avec.equity_curve, dtype=float)[-1])
     assert paye == pytest.approx(10 * 200.0 * 1e-3, abs=1e-9)
