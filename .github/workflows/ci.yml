@@ -89,7 +89,7 @@ jobs:
     name: tests (Python ${{ matrix.python }})
     # ubuntu-latest moved to 26.04, where setup-python has no 3.9 build.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -155,8 +155,33 @@ jobs:
       # paid feature skip themselves through their own markers, and the summary
       # below prints what skipped so a reader can see the coverage honestly
       # rather than reading a green tick and assuming everything ran.
+      # One interpreter per file, four at a time, so that a file starts from a
+      # clean engine whatever ran before it. Exit code 5 is pytest's "nothing to
+      # run here", for a file whose tests all belong to another setup.
       - name: Run the mirrored test suite
-        run: python -m pytest python/tests -q -rs
+        run: |
+          export LOGS="$RUNNER_TEMP/logs"; mkdir -p "$LOGS"
+          run_file() {
+            log="$LOGS/$(basename "$1" .py)"
+            python -m pytest "$1" -q -rs -p no:cacheprovider > "$log.log" 2>&1
+            code=$?
+            if [ "$code" -ne 0 ] && [ "$code" -ne 5 ]; then touch "$log.failed"; fi
+            echo "$(basename "$1"): $(grep -E '[0-9]+ (passed|failed|skipped|error)|no tests ran' "$log.log" | tail -n 1)"
+          }
+          export -f run_file
+          printf '%s\n' python/tests/test_*.py | xargs -P 4 -I{} bash -c 'run_file {}'
+
+          echo "::group::What skipped, and why"
+          grep -h '^SKIPPED' "$LOGS"/*.log || true
+          echo "::endgroup::"
+          passed="$(grep -hoE '[0-9]+ passed' "$LOGS"/*.log | awk '{n += $1} END {print n + 0}')"
+          failed="$(find "$LOGS" -name '*.failed' | wc -l)"
+          for f in "$LOGS"/*.failed; do
+            [ -e "$f" ] || continue
+            echo "::group::FAILED $(basename "$f" .failed)"; cat "${f%.failed}.log"; echo "::endgroup::"
+          done
+          echo "$passed tests passed, $failed files with a failure"
+          if [ "$failed" -ne 0 ] || [ "$passed" -eq 0 ]; then exit 1; fi
 
   examples:
     name: Self-contained examples
